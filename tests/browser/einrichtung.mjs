@@ -280,18 +280,18 @@ for (const [tags, expected] of [
       &&[...document.querySelectorAll('#admin-pin-language [data-operator-language]:not([data-operator-language="auto"])')].every(b=>b.getAttribute('aria-pressed')==='false')&&document.getElementById('admin-pin-language-note').hidden`),
   );
 }
-const chinese = await cmd("Page.addScriptToEvaluateOnNewDocument", { source: deviceLanguages(["zh-CN"]) });
+const absent = await cmd("Page.addScriptToEvaluateOnNewDocument", { source: deviceLanguages(["th-TH"]) });
 await freshDevice();
 await until(`document.getElementById('admin-pin-dialog')?.open`);
 check("Erster PIN-Dialog: Deutsch, Englisch und Automatisch", await ev(`[...document.querySelectorAll('#admin-pin-language button')].map(b=>b.dataset.operatorLanguage).join()==='de,en,auto'`));
 await ev(`${flag("admin-pin-language", "auto")}.click()`);
 // First it looks for a pack on the app's own site; the note follows the answer.
-await until(`document.getElementById('admin-pin-language-note').textContent.startsWith('Chinese (China) has')`);
+await until(`document.getElementById('admin-pin-language-note').textContent.startsWith('Thai (Thailand) has')`);
 check(
-  "Automatisch mit Chinesisch: Englisch, Hinweis „noch nicht übersetzt“ mit dem Namen der Sprache",
-  await ev(`document.documentElement.lang==='en'&&!document.getElementById('admin-pin-language-note').hidden&&document.getElementById('admin-pin-language-note').textContent.startsWith('Chinese')&&localStorage.getItem('inkform.language.v1')==='auto'`),
+  "Automatisch mit einer fehlenden Sprache: Englisch, Hinweis „noch nicht übersetzt“ mit dem Namen der Sprache",
+  await ev(`document.documentElement.lang==='en'&&!document.getElementById('admin-pin-language-note').hidden&&document.getElementById('admin-pin-language-note').textContent.startsWith('Thai')&&localStorage.getItem('inkform.language.v1')==='auto'`),
 );
-await screenshot("automatisch-chinesisch");
+await screenshot("automatisch-fehlende-sprache");
 await setPin();
 check("Danach Assistent auf Englisch, Automatisch gedrückt", await ev(`document.documentElement.lang==='en'&&${flag("admin-language", "auto")}.getAttribute('aria-pressed')==='true'`));
 await ev(`adminPage='languages';renderAdminSection()`);
@@ -299,10 +299,10 @@ check("Seite Sprachen: „Sprache dieses Geräts“ zeigt Automatisch", (await e
 await ev(`(()=>{const s=document.getElementById('operator-language');s.value='de';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
 check("Dort Deutsch gewählt: Verwaltung deutsch, gespeichert", await ev(`document.documentElement.lang==='de'&&localStorage.getItem('inkform.language.v1')==='de'`));
 await ev(`(()=>{const s=document.getElementById('operator-language');s.value='auto';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
-await until(`document.getElementById('toast').textContent.startsWith('Chinese')`);
-check("Wieder Automatisch: Englisch mit Meldung", await ev(`document.documentElement.lang==='en'&&localStorage.getItem('inkform.language.v1')==='auto'&&document.getElementById('toast').textContent.startsWith('Chinese')`));
+await until(`document.getElementById('toast').textContent.startsWith('Thai')`);
+check("Wieder Automatisch: Englisch mit Meldung", await ev(`document.documentElement.lang==='en'&&localStorage.getItem('inkform.language.v1')==='auto'&&document.getElementById('toast').textContent.startsWith('Thai')`));
 await ev(`adminPage='setup';renderAdminSection()`);
-await cmd("Page.removeScriptToEvaluateOnNewDocument", { identifier: chinese.identifier });
+await cmd("Page.removeScriptToEvaluateOnNewDocument", { identifier: absent.identifier });
 const german = await cmd("Page.addScriptToEvaluateOnNewDocument", { source: deviceLanguages(["de-DE"]) });
 await reload();
 await unlockAfterReload();

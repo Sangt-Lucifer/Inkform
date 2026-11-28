@@ -4,7 +4,7 @@
 //   - a reload on "Vielen Dank" loses neither the PDF nor the income entry
 //   - if the PDF cannot be restored, the entry can be booked as "PDF fehlt"
 //   - the PIN lockout survives a reload
-//   - characters the PDF font cannot print are rejected before anything is created
+//   - characters the embedded PDF font cannot print are rendered by the system-font fallback
 // Synthetic test data only.
 import { writeFile } from "node:fs/promises";
 import { pdfText } from "../lib/leaks.mjs";
@@ -198,11 +198,14 @@ await ev(`document.getElementById('pdf-next').click()`);
 await until(`!document.getElementById('customer-app').hidden`);
 check("Gebucht ohne „PDF fehlt“, PDF-Kopie für den Export", (await ev(`incomeRecords().filter(r=>r.id==='${readId}'&&!r.pdfMissing).length===1`)) && (await archiveKeys()).includes(readId));
 
-// 5. Characters the font cannot print ----------------------------------------------------
+// 5. Characters the embedded font cannot print: the system-font fallback renders them -------
+check("Zeichen ohne Glyphe in der eingebetteten PDF-Schrift wird erkannt", await ev(`unsupportedPdfChars('✓').length>0`));
 await ev(`fillConsent({firstName:'Anna ✓',lastName:'Test'});form.requestSubmit()`);
-await until(`!document.getElementById('toast').hidden`);
-check("Nicht darstellbares Zeichen wird vor der PDF-Erstellung gemeldet", await ev(`document.getElementById('toast').textContent.includes('✓')&&!pendingConsent&&document.getElementById('completion-screen').hidden`));
-await ev(`resetCustomerForm()`);
+await until(`!document.getElementById('completion-screen').hidden && !!pendingConsent?.blob`);
+check("Zeichen ohne Glyphe wird nicht abgewiesen: Abschluss per Systemschrift-Fallback", await ev(`!!pendingConsent.blob&&!pendingConsent.confirmed`));
+await unlockFromThanks();
+await ev(`document.getElementById('pdf-next').click()`);
+await until(`!document.getElementById('customer-app').hidden`);
 
 // 6. PIN lockout survives a reload -------------------------------------------------------
 for (let i = 0; i < 5; i++) {
