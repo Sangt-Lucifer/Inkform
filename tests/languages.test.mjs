@@ -19,6 +19,7 @@ import {
   validateTranslations,
   withDefaultTranslations,
   keepLegalReview,
+  legalTexts,
 } from "../src/languages.js";
 import { PSEUDO, writePseudoLanguages } from "./lib/pseudo.mjs";
 
@@ -334,4 +335,12 @@ test("a changed legal text withdraws the reviewed mark unless it is set again", 
   assert.equal(keepLegalReview(saved, translated, false), false);
   assert.equal(keepLegalReview(saved, edit({ legal: [{ ...base.legal[0], text: "Geändert" }] }), true), true);
   assert.equal(keepLegalReview(saved, edit({ legalReviewed: false }), true), false);
+});
+
+test("the legal-text snapshot ignores key order and extra fields", () => {
+  const tr = (legal) => ({ ...base, translations: { en: { app: {}, studio: {}, medical: {}, legal } } });
+  const a = tr({ privacy: { title: "T", text: "X" }, adult: { title: "A", text: "Y" } });
+  const b = tr({ adult: { text: "Y", title: "A", stale: true }, privacy: { text: "X", title: "T" } });
+  assert.equal(legalTexts(a), legalTexts(b));
+  assert.notEqual(legalTexts(a), legalTexts(tr({ privacy: { title: "T", text: "X2" }, adult: { title: "A", text: "Y" } })));
 });

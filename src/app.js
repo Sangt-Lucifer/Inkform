@@ -54,6 +54,7 @@ import {
   withDefaultTranslations,
   withPackTranslations,
   keepLegalReview,
+  legalTexts,
 } from "./languages.js";
 import { createAdminAccess } from "./access.js";
 import { INCOME_KEY, createIncomeFeature, incomeId } from "./income.js";
@@ -1922,8 +1923,8 @@ const ADMIN_NAV = [
   ["admin.group.device", ["ipad"]],
 ];
 let adminDraft = null,
-  // The draft on which the owner ticked "legal texts reviewed"; a new draft needs a new tick.
-  legalReviewDraft = null,
+  // The legal texts as they were when the owner ticked "legal texts reviewed"; a later edit needs a new tick.
+  legalReviewSnapshot = null,
   adminPage = "overview",
   editLanguage = null,
   adminOpen = false,
@@ -2196,7 +2197,7 @@ const shownName = (code) => {
 // Where the language settings were before: one line pointing to the page "Sprachen".
 function languagesHint() {
   return `<div class="ad-notice">${th("appLanguages.moved", {
-    link: markup(`<button class="text-button" type="button" data-admin-page="languages" style="color:var(--ad-blue);min-height:30px">${th("admin.page.languages.label")} ${adminIcon("arrow")}</button>`),
+    link: markup(`<button class="text-button inline-link" type="button" data-admin-page="languages">${th("admin.page.languages.label")} ${adminIcon("arrow")}</button>`),
   })}</div>`;
 }
 function languagesPage() {
@@ -2983,15 +2984,13 @@ async function restoreBackup(value) {
   // Copies deleted in another window while the question was open stay deleted.
   const { removed, records, pdfs } = removals();
   await writeCustomisations(data, {
-    before: async () => {
-      await exportFeature.restore(pdfs);
-      localStorage.setItem(PDF_REMOVED_KEY, JSON.stringify([...removed]));
-    },
     after: () => {
+      localStorage.setItem(PDF_REMOVED_KEY, JSON.stringify([...removed]));
       localStorage.setItem(EXPORT_LOG_KEY, JSON.stringify(data.exports));
       localStorage.setItem(INCOME_KEY, JSON.stringify({ schemaVersion: 1, records }));
       localStorage.setItem(LAST_BACKUP_KEY, data.createdAt);
     },
+    files: () => exportFeature.restore(pdfs),
   });
   await exportFeature.sync();
   sessionStorage.setItem("inkform.restored", data.createdAt);
@@ -3112,26 +3111,30 @@ function replaceBlocker() {
 // log (after). Logo and icon first. If any step fails, logo, icon and every key written here are
 // put back; PDFs already written stay in the app's store.
 const REPLACED_KEYS = [PACKS_KEY, PDF_REMOVED_KEY, SETTINGS_KEY, THEME_KEY, RETENTION_KEY, BACKUP_INTERVAL_KEY, EXPORT_LOG_KEY, INCOME_KEY, LAST_BACKUP_KEY];
-async function writeCustomisations(data, { before = async () => {}, after = () => {} } = {}) {
+// Order: everything that can be rolled back first, the PDF files (`files`) last. A failure while
+// writing the entries then leaves no restored PDFs behind.
+async function writeCustomisations(data, { files = async () => {}, after = () => {} } = {}) {
   const previousLogo = data.logo === undefined ? undefined : await logoStore.get(LOGO_KEY),
     previousIcon = data.icon === undefined ? undefined : await logoStore.get(ICON_KEY),
     previous = REPLACED_KEYS.map((key) => [key, localStorage.getItem(key)]);
   // Packs from the file join those of the device (the page reloads afterwards). Checked before
-  // anything is written: a refusal later could not undo the PDFs that before() restores.
+  // anything is written.
   const packs = data.languages && { ...installedPacks, ...data.languages };
   if (packs && Object.keys(packs).length > PACKS_MAX) throw Error(t("pack.tooMany", { anzahl: PACKS_MAX }));
   try {
     await writeLogo(data.logo);
     await writeIcon(data.icon);
-    await before();
     if (packs) localStorage.setItem(PACKS_KEY, JSON.stringify(packs));
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(data.settings));
     if (data.theme) localStorage.setItem(THEME_KEY, data.theme);
     if (data.retention) writeRetention(localStorage, data.retention);
     if (data.backupDays) localStorage.setItem(BACKUP_INTERVAL_KEY, String(data.backupDays));
     after();
+    await files();
   } catch (error) {
-    for (const [key, value] of previous)
+    // Removing first frees space, so the old values fit back in even when the storage was full.
+    const restore = [...previous].sort(([, a], [, b]) => (a === null ? 0 : 1) - (b === null ? 0 : 1));
+    for (const [key, value] of restore)
       try {
         if (value === null) localStorage.removeItem(key);
         else localStorage.setItem(key, value);
@@ -3822,8 +3825,10 @@ function renderAdminSection() {
   $("admin-breadcrumb").textContent = t(page.label);
   fillOperatorLanguage($("admin-language"), adminPage === "setup");
   $("admin-error").hidden = true;
+  // Until the setup is finished, the other pages only explain why they are closed.
+  const locked = needsSetup();
   const navButton = (target, icon, label, current) =>
-    /* HTML */ `<button type="button" data-admin-page="${target}" ${current ? 'aria-current="page"' : ""}>
+    /* HTML */ `<button type="button" data-admin-page="${target}" ${current ? 'aria-current="page"' : ""}${locked && target !== "setup" ? ' aria-disabled="true"' : ""}>
       ${adminIcon(icon)}${th(label)}
     </button>`;
   $("admin-nav").innerHTML = ADMIN_NAV.map(([group, ids]) => {
@@ -3949,10 +3954,9 @@ function renderAdminSection() {
         <div class="ad-notice">
           ${th("studioPage.privacyHint", {
             link: markup(`<button
-            class="text-button"
+            class="text-button inline-link"
             type="button"
             data-admin-page="privacy"
-            style="color:var(--ad-blue);min-height:30px"
           >
             ${th("admin.page.privacy.label")} ${adminIcon("arrow")}</button
           >`),
@@ -4378,6 +4382,8 @@ function saveAdmin() {
     configError(t("settingsLocked.noSave"));
     return false;
   }
+  // Compared on the raw draft, like the snapshot taken when the box was ticked.
+  const reviewConfirmed = legalReviewSnapshot !== null && legalReviewSnapshot === legalTexts(adminDraft);
   try {
     next = validateSettings(markStale(validateSettings(adminDraft), settings, DEFAULT_SETTINGS));
   } catch (error) {
@@ -4390,9 +4396,9 @@ function saveAdmin() {
     return false;
   }
   parkedStale.clear();
-  const reviewWithdrawn = next.legalReviewed && !keepLegalReview(settings, next, legalReviewDraft === adminDraft);
+  const reviewWithdrawn = next.legalReviewed && !keepLegalReview(settings, next, reviewConfirmed);
   if (reviewWithdrawn) next.legalReviewed = false;
-  legalReviewDraft = null;
+  legalReviewSnapshot = null;
   const changed = JSON.stringify(next) !== JSON.stringify(settings);
   if (changed) next.savedAt = new Date().toISOString();
   try {
@@ -4404,16 +4410,17 @@ function saveAdmin() {
   if (changed) applySettings(next);
   else settings = next;
   adminDraft = clone(settings);
-  // The page still shows the ticked box: draw it anew without the mark.
-  if (reviewWithdrawn && TEXT_PAGES.includes(adminPage)) renderAdminSection();
+  // The page may still show the ticked box: draw it anew without the mark.
+  if (reviewWithdrawn) renderAdminSection();
   updateAdminChrome();
   $("admin-error").hidden = true;
+  // Not stored for good weighs more than the withdrawn mark; the box on the page shows that anyway.
   toast(
-    reviewWithdrawn
-      ? t("editor.legalReviewWithdrawn")
-      : storageWorking
-        ? t("savebar.savedToast")
-        : t("savebar.sessionToast"),
+    !storageWorking
+      ? t("savebar.sessionToast")
+      : reviewWithdrawn
+        ? t("editor.legalReviewWithdrawn")
+        : t("savebar.savedToast"),
   );
   return true;
 }
@@ -4687,7 +4694,7 @@ $("admin-app").addEventListener("change", (event) => {
     delete adminDraft.translations[el.dataset.localeReviewed].draft;
   } else if (adminDraft && el.dataset.legalReviewed !== undefined) {
     adminDraft.legalReviewed = el.checked;
-    legalReviewDraft = el.checked ? adminDraft : null;
+    legalReviewSnapshot = el.checked ? legalTexts(adminDraft) : null;
     renderAdminSection();
     updateAdminChrome();
     $("legal-reviewed")?.focus();
@@ -4769,7 +4776,11 @@ $("admin-app").addEventListener("click", (event) => {
   if (button.dataset.adminPage) {
     // The sidebar and the tabs are drawn anew: keep the focus on the same entry, else on the heading.
     const area = button.closest("#admin-nav") ? "#admin-nav" : button.closest(".ad-tabs") ? ".ad-tabs" : null;
-    adminPage = needsSetup() ? "setup" : button.dataset.adminPage;
+    if (needsSetup() && button.dataset.adminPage !== "setup") {
+      toast(t("setup.finishFirst"));
+      return;
+    }
+    adminPage = button.dataset.adminPage;
     translationImport = null;
     renderAdminSection();
     window.scrollTo(0, 0);

@@ -203,7 +203,7 @@ export default {
     "share.fallback": "PDF se može spremiti putem Safari preuzimanja ili «Otvori PDF», zatim provjerite u Datotekama.",
     "share.native": "Odaberite «Spremi u Datoteke» u sistemskom prozoru iPada i potvrdite s «Spremi».",
     "side.copy": "Ispunite sva obavezna polja i otvorena pitanja raspravite s umjetnikom.",
-    "side.eyebrow": "PRIVOLA",
+    "side.eyebrow": "Privola",
     "side.label": "Pregled obrasca",
     "side.localCopy": "Ovaj obrazac obrađuje vaše podatke lokalno na ovom uređaju. Samo vi odlučujete gdje spremate PDF. Vaši se unosi nikada ne šalju na internet.",
     "side.localTitle": "Vaši podaci ostaju ovdje.",
@@ -269,7 +269,7 @@ export default {
     draft: true,
     app: {
       documentTitle: "Privola za tetoviranje",
-      eyebrow: "OBRAZAC ZA KLIJENTA",
+      eyebrow: "Obrazac za klijenta",
       headline: "Privola za tetoviranje",
       description: "Dobrodošli u studio. Molimo nadopunite podatke i prije tetoviranja razjasnite otvorena pitanja sa svojim tattoo umjetnikom.",
       photoText: "Dobrovoljno dopuštam studiju da fotografira moju gotovu tetovažu i objavi fotografije radi prikaza vlastitih radova u portfelju studija, na web stranici i na profilima studija na društvenim mrežama. Imena, lica, zdravstveni podaci, obrasci privole i potpisi ne objavljuju se, no sama tetovaža ipak me može učiniti prepoznatljivim. Odbijanje ne utječe na tetoviranje. Ovu privolu mogu povući u bilo kojem trenutku za budućnost usmeno kod vlasnika ili putem navedenih kontakata studija, uključujući za pojedine kanale. Obrada do povlačenja ostaje zakonita. Na internetu i društvenim mrežama treće strane mogu spremiti ili dijeliti kopije čije se potpuno uklanjanje ne može jamčiti. Za druge svrhe potreban je novi dogovor. Ovom se izjavom ne prenose prava na motiv.",

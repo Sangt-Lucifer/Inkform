@@ -200,7 +200,7 @@ export default {
     "share.fallback": "De PDF kan worden opgeslagen via de Safari-download of «PDF openen». Controleer daarna de locatie in Bestanden.",
     "share.native": "Kies «Bewaar in Bestanden» in het iPad-systeemvenster en bevestig met «Bewaar».",
     "side.copy": "Vul alle verplichte velden in en bespreek open vragen met je tatoeëerder.",
-    "side.eyebrow": "TOESTEMMING",
+    "side.eyebrow": "Toestemming",
     "side.label": "Formulieroverzicht",
     "side.localCopy": "Dit formulier verwerkt je gegevens lokaal op dit apparaat. Alleen jij bepaalt waar je de PDF opslaat. Je invoer wordt nooit naar internet verzonden.",
     "side.localTitle": "Jouw gegevens blijven hier.",
@@ -266,7 +266,7 @@ export default {
     draft: true,
     app: {
       documentTitle: "Toestemming voor tatoeage",
-      eyebrow: "KLANTFORMULIER",
+      eyebrow: "Klantformulier",
       headline: "Toestemming voor tatoeage",
       description: "Welkom in de studio. Vul je gegevens aan en bespreek open vragen vóór je tatoeage met je tatoeëerder.",
       photoText: "Ik geef de studio vrijwillig toestemming om foto’s van mijn voltooide tatoeage te maken en deze ter presentatie van eigen werk te publiceren in het studioportfolio, op de website en op de socialmediaprofielen van de studio. Namen, gezichten, gezondheidsgegevens, toestemmingsformulieren en handtekeningen worden niet gepubliceerd. De tatoeage zelf kan mij echter herkenbaar maken. Een nee heeft geen gevolgen voor de tatoeage. Ik kan deze toestemming op elk moment voor de toekomst intrekken, mondeling bij de eigenaar of via de opgegeven contactgegevens van de studio, ook voor afzonderlijke kanalen. Verwerking tot aan de intrekking blijft rechtmatig. De studio beëindigt het betreffende gebruik en verwijdert foto’s uit publicaties waarop zij invloed heeft, tenzij een andere rechtsgrond bestaat. Op internet en sociale media kunnen platforms en derden beelden opslaan of verspreiden; volledige terugname van kopieën bij derden is niet gegarandeerd. Voor andere doeleinden is een nieuwe overeenkomst nodig. Rechten op het motief worden hiermee niet overgedragen.",

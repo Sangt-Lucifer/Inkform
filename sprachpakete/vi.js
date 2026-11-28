@@ -200,7 +200,7 @@ export default {
     "share.fallback": "Có thể lưu PDF qua lượt tải của Safari hoặc «Mở PDF», sau đó kiểm tra trong ứng dụng Tệp.",
     "share.native": "Chọn «Lưu vào Tệp» trong hộp thoại iPad và xác nhận bằng «Lưu».",
     "side.copy": "Vui lòng điền tất cả mục bắt buộc và trao đổi thắc mắc với thợ xăm.",
-    "side.eyebrow": "ĐỒNG Ý",
+    "side.eyebrow": "Đồng ý",
     "side.label": "Tổng quan biểu mẫu",
     "side.localCopy": "Biểu mẫu xử lý dữ liệu cục bộ trên thiết bị này. Chỉ bạn quyết định nơi lưu PDF. Dữ liệu không bao giờ được gửi lên internet.",
     "side.localTitle": "Dữ liệu của bạn ở lại đây.",
@@ -266,7 +266,7 @@ export default {
     draft: true,
     app: {
       documentTitle: "Giấy đồng ý xăm hình",
-      eyebrow: "BIỂU MẪU KHÁCH HÀNG",
+      eyebrow: "Biểu mẫu khách hàng",
       headline: "Giấy đồng ý xăm hình",
       description: "Chào mừng đến với studio. Vui lòng điền thông tin và trao đổi mọi thắc mắc với thợ xăm trước khi thực hiện.",
       photoText: "Tôi tự nguyện cho phép studio chụp ảnh hình xăm hoàn thiện của mình và đăng tải để giới thiệu tác phẩm của studio trong hồ sơ năng lực, trên trang web và mạng xã hội của studio. Không đăng tên, khuôn mặt, thông tin sức khỏe, biểu mẫu hay chữ ký; tuy nhiên bản thân hình xăm vẫn có thể giúp nhận diện tôi. Việc từ chối không ảnh hưởng đến việc xăm hình. Tôi có thể rút lại sự đồng ý này bất cứ lúc nào cho tương lai bằng lời nói với chủ studio hoặc qua thông tin liên hệ đã nêu, kể cả cho từng kênh riêng lẻ. Việc xử lý trước khi rút lại vẫn hợp pháp. Trên internet và mạng xã hội, bên thứ ba có thể lưu hoặc chia sẻ bản sao mà không thể đảm bảo thu hồi hoàn toàn. Mục đích khác cần thỏa thuận mới. Cam kết này không chuyển giao quyền đối với mẫu hình xăm.",

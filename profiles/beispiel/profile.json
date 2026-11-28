@@ -19,7 +19,7 @@
     "complaintAuthority": "der für dein Studio zuständigen Datenschutzaufsichtsbehörde beschweren. Die zuständige Behörde ist vom Studio zu ergänzen",
     "cssBrandNote": "Neutral application mark",
     "customerStudioName": "Musterstudio",
-    "eyebrowPrefix": "MUSTERSTUDIO · ",
+    "eyebrowPrefix": "Musterstudio · ",
     "filesFolder": "Musterstudio",
     "healthStudio": "das Musterstudio (Beispiel), Inhaber Max Mustermann,",
     "homeIconName": "INKFORM",
@@ -46,7 +46,7 @@
       "basedOn": {
         "accessText": "Beispieltext, vor dem Einsatz vom Studio anzupassen: Zugriff auf das Einwilligungs-PDF und die darin enthaltenen Gesundheitsdaten hat ausschließlich der Inhaber Max Mustermann. Ablage und Sicherung erfolgen lokal; es gibt keine automatische Cloud-Synchronisierung oder Übermittlung durch diese App. Eine etwa gesetzlich erforderliche Offenlegung bleibt vorbehalten. Die gesondert gewählte Veröffentlichung von Tattoo-Fotos umfasst nicht die Weitergabe dieses Formulars, der Gesundheitsdaten oder der Unterschrift.",
         "complaintAuthority": "der für dein Studio zuständigen Datenschutzaufsichtsbehörde beschweren. Die zuständige Behörde ist vom Studio zu ergänzen",
-        "eyebrowPrefix": "MUSTERSTUDIO · ",
+        "eyebrowPrefix": "Musterstudio · ",
         "healthStudio": "das Musterstudio (Beispiel), Inhaber Max Mustermann,",
         "photoChannels": "auf www.musterstudio.example sowie auf dem eigenen Instagram-Profil @musterstudio.example",
         "photoStudio": "dem Musterstudio (Beispiel)",
@@ -56,7 +56,7 @@
       },
       "app": {
         "documentTitle": "Tattoo Consent",
-        "eyebrow": "MUSTERSTUDIO · CUSTOMER FORM",
+        "eyebrow": "Musterstudio · Customer form",
         "headline": "Tattoo Consent",
         "description": "Welcome to Musterstudio. Please fill in your details and discuss any open questions with your tattoo artist before your tattoo.",
         "photoText": "I voluntarily allow Musterstudio (Beispiel) to photograph my finished tattoo and to publish it to show the studio's own tattoo work in the studio portfolio, on www.musterstudio.example and on its own Instagram profile @musterstudio.example. No names, faces, health information, consent forms or signatures are published. The tattoo itself may still make me recognisable. A no has no effect on the tattoo. I can withdraw this consent at any time for the future, verbally with the owner or by email to datenschutz@musterstudio.example, including for individual publication channels listed above. Processing carried out before the withdrawal remains lawful. The studio will end the affected use and remove the photos from the publications it can influence, unless another legal basis applies. For publications on the internet and social media, platform operators and third parties may store, further distribute or process the images outside the EU; full retrieval of copies held by others cannot be guaranteed. A new agreement is required for other purposes of use or further platforms. This declaration does not transfer any rights to the tattoo motif.",

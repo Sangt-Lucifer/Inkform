@@ -241,20 +241,25 @@ export function withDefaultTranslations(settings, defaults) {
 // The texts the "legal texts reviewed" mark vouches for: declarations, photo texts and the privacy
 // notice (with the studio parts it fills in), in every language.
 const LEGAL_APP = ["photoText", "photoDeniedText", "privacyTemplate"];
-function legalTexts(settings) {
+// Returns a comparable snapshot; key order and extra fields do not matter.
+export function legalTexts(settings) {
   const pick = (part) => [
     ...LEGAL_APP.map((key) => part?.app?.[key] ?? null),
     ...TRANSLATED.studio.map((key) => part?.studio?.[key] ?? null),
   ];
+  const translatedLegal = (legal) =>
+    Object.keys(legal ?? {})
+      .sort()
+      .map((id) => [id, legal[id]?.title ?? null, legal[id]?.text ?? null]);
   return JSON.stringify([
     pick(settings),
-    (settings.legal ?? []).map((item) => [item.id, item.title, item.text]),
+    (settings.legal ?? []).map((item) => [item.id, item.title ?? null, item.text ?? null]),
     Object.keys(settings.translations ?? {})
       .sort()
-      .map((code) => [code, pick(settings.translations[code]), settings.translations[code]?.legal ?? {}]),
+      .map((code) => [code, pick(settings.translations[code]), translatedLegal(settings.translations[code]?.legal)]),
   ]);
 }
-// A changed legal text withdraws the mark, unless the owner set it again for this edit.
+// A changed legal text withdraws the mark. `confirmed`: the owner ticked it for exactly these texts.
 export function keepLegalReview(saved, next, confirmed) {
   return !!next.legalReviewed && (confirmed || legalTexts(saved) === legalTexts(next));
 }

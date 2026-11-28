@@ -203,7 +203,7 @@ export default {
     "share.fallback": "O PDF pode ser guardado pela transferência do Safari ou por «Abrir PDF». Verifique depois na app Ficheiros.",
     "share.native": "Escolha «Guardar em Ficheiros» no diálogo do iPad e confirme com «Guardar».",
     "side.copy": "Preencha todos os campos obrigatórios e esclareça dúvidas com o tatuador.",
-    "side.eyebrow": "CONSENTIMENTO",
+    "side.eyebrow": "Consentimento",
     "side.label": "Resumo do formulário",
     "side.localCopy": "Este formulário processa os seus dados localmente neste dispositivo. Só você decide onde guardar o PDF. Os seus dados nunca são enviados pela internet.",
     "side.localTitle": "Os seus dados ficam aqui.",
@@ -269,7 +269,7 @@ export default {
     draft: true,
     app: {
       documentTitle: "Consentimento para tatuagem",
-      eyebrow: "FORMULÁRIO DO CLIENTE",
+      eyebrow: "Formulário do cliente",
       headline: "Consentimento para tatuagem",
       description: "Bem-vindo ao estúdio. Complete os seus dados e esclareça quaisquer dúvidas com o seu tatuador antes da sessão.",
       photoText: "Autorizo voluntariamente o estúdio a fotografar a minha tatuagem finalizada e a publicar as fotografias para mostrar trabalhos próprios no portfólio do estúdio, no website e nas redes sociais do estúdio. Não são publicados nomes, rostos, dados de saúde, formulários de consentimento nem assinaturas; ainda assim, a própria tatuagem pode tornar-me reconhecível. Uma recusa não tem efeito sobre a tatuagem. Posso revogar este consentimento a qualquer momento para o futuro, verbalmente junto do proprietário ou através dos contactos indicados do estúdio, incluindo para canais individuais. O tratamento até à revogação permanece lícito. Na internet e redes sociais, terceiros podem guardar ou partilhar cópias cuja remoção total não pode ser garantida. Outros usos requerem novo acordo. Esta declaração não transfere direitos sobre o desenho.",

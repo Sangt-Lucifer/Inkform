@@ -145,7 +145,7 @@ export const DEFAULT_SETTINGS = {
     brand: "INKFORM",
     formVersion: "1.2 / 2026-11-06",
     documentTitle: "Einwilligung zur Tätowierung",
-    eyebrow: "%%eyebrowPrefix%%KUNDENFORMULAR",
+    eyebrow: "%%eyebrowPrefix%%Kundenformular",
     headline: "Einwilligung zur Tätowierung",
     description:
       "Willkommen %%welcomeStudio%%. Bitte ergänze deine Angaben und besprich offene Fragen vor deinem Tattoo mit deinem Tätowierer.",

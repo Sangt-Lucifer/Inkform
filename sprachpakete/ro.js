@@ -203,7 +203,7 @@ export default {
     "share.fallback": "PDF-ul poate fi salvat prin descărcare Safari sau «Deschide PDF», apoi verificat în Fișiere.",
     "share.native": "Alegeți «Salvează în Fișiere» în fereastra iPad și confirmați cu «Salvează».",
     "side.copy": "Completați toate câmpurile obligatorii și discutați întrebările cu artistul.",
-    "side.eyebrow": "CONSIMȚĂMÂNT",
+    "side.eyebrow": "Consimțământ",
     "side.label": "Rezumat formular",
     "side.localCopy": "Acest formular procesează datele local pe acest dispozitiv. Doar dvs. decideți unde salvați PDF-ul. Datele nu sunt trimise pe internet.",
     "side.localTitle": "Datele dvs. rămân aici.",
@@ -269,7 +269,7 @@ export default {
     draft: true,
     app: {
       documentTitle: "Consimțământ pentru tatuaj",
-      eyebrow: "FORMULAR CLIENT",
+      eyebrow: "Formular client",
       headline: "Consimțământ pentru tatuaj",
       description: "Bine ați venit în studio. Completați datele și discutați orice întrebări cu artistul tatuator înainte de procedură.",
       photoText: "Permit voluntar studioului să fotografieze tatuajul meu finalizat și să publice imaginile pentru prezentarea lucrărilor proprii în portofoliul studioului, pe site-ul web și pe profilurile de social media ale studioului. Nu sunt publicate nume, fețe, date medicale, formulare sau semnături, însă tatuajul în sine mă poate face recunoscut. Un refuz nu afectează tatuarea. Pot retrage acest consimțământ oricând pentru viitor, verbal la proprietar sau prin datele de contact ale studioului, inclusiv pentru canale individuale. Prelucrarea până la retragere rămâne legală. Pe internet și social media terții pot salva sau distribui copii a căror retragere completă nu poate fi garantată. Alte utilizări necesită un nou acord. Această declarație nu transferă drepturi asupra motivului.",
