@@ -18,6 +18,7 @@ import {
   validateLocale,
   validateTranslations,
   withDefaultTranslations,
+  keepLegalReview,
 } from "../src/languages.js";
 import { PSEUDO, writePseudoLanguages } from "./lib/pseudo.mjs";
 
@@ -316,4 +317,21 @@ test("profile: default translations for other languages are validated and baked 
       await rm(dir, { recursive: true, force: true });
     }
   });
+});
+
+test("a changed legal text withdraws the reviewed mark unless it is set again", () => {
+  const saved = { ...base, legalReviewed: true, translations: { en: { app: { photoText: "Photo" }, studio: {}, medical: {}, legal: {} } } };
+  const edit = (change) => ({ ...structuredClone(saved), ...change });
+  assert.equal(keepLegalReview(saved, edit({}), false), true);
+  assert.equal(keepLegalReview(saved, edit({ app: { ...base.app, headline: "Neu" } }), false), true);
+  assert.equal(keepLegalReview(saved, edit({ studio: { ...base.studio, name: "Anders" } }), false), true);
+  assert.equal(keepLegalReview(saved, edit({ legal: [{ ...base.legal[0], text: "Geändert" }] }), false), false);
+  assert.equal(keepLegalReview(saved, edit({ legal: [...base.legal, { id: "neu", title: "Neu", text: "T" }] }), false), false);
+  assert.equal(keepLegalReview(saved, edit({ app: { ...base.app, privacyTemplate: "P2" } }), false), false);
+  assert.equal(keepLegalReview(saved, edit({ studio: { ...base.studio, retention: "R2" } }), false), false);
+  const translated = edit({});
+  translated.translations.en.app.photoText = "Photo 2";
+  assert.equal(keepLegalReview(saved, translated, false), false);
+  assert.equal(keepLegalReview(saved, edit({ legal: [{ ...base.legal[0], text: "Geändert" }] }), true), true);
+  assert.equal(keepLegalReview(saved, edit({ legalReviewed: false }), true), false);
 });

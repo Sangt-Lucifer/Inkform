@@ -322,6 +322,7 @@ export default {
     "editor.legalTitle": "Declarations & Confirmations",
     "editor.legalReviewedLabel": "Legal texts have been reviewed – hide draft and review notices in the form and PDF",
     "editor.legalReviewedDone": "Legal texts marked as reviewed. The form and PDF appear without red draft and review notices.",
+    "editor.legalReviewWithdrawn": "Saved. A legal text has changed, so “Legal texts are reviewed” no longer applies. Please review the texts and tick the box again.",
     "editor.max": "A maximum of 40 entries per section is allowed.",
     "editor.medicalCount": { one: "{anzahl} question", other: "{anzahl} questions" },
     "editor.medicalTitle": "Health Questions",

@@ -53,6 +53,7 @@ import {
   validateTranslations,
   withDefaultTranslations,
   withPackTranslations,
+  keepLegalReview,
 } from "./languages.js";
 import { createAdminAccess } from "./access.js";
 import { INCOME_KEY, createIncomeFeature, incomeId } from "./income.js";
@@ -1921,6 +1922,8 @@ const ADMIN_NAV = [
   ["admin.group.device", ["ipad"]],
 ];
 let adminDraft = null,
+  // The draft on which the owner ticked "legal texts reviewed"; a new draft needs a new tick.
+  legalReviewDraft = null,
   adminPage = "overview",
   editLanguage = null,
   adminOpen = false,
@@ -3113,16 +3116,15 @@ async function writeCustomisations(data, { before = async () => {}, after = () =
   const previousLogo = data.logo === undefined ? undefined : await logoStore.get(LOGO_KEY),
     previousIcon = data.icon === undefined ? undefined : await logoStore.get(ICON_KEY),
     previous = REPLACED_KEYS.map((key) => [key, localStorage.getItem(key)]);
+  // Packs from the file join those of the device (the page reloads afterwards). Checked before
+  // anything is written: a refusal later could not undo the PDFs that before() restores.
+  const packs = data.languages && { ...installedPacks, ...data.languages };
+  if (packs && Object.keys(packs).length > PACKS_MAX) throw Error(t("pack.tooMany", { anzahl: PACKS_MAX }));
   try {
     await writeLogo(data.logo);
     await writeIcon(data.icon);
     await before();
-    // Packs from the file join those of the device (the page reloads afterwards).
-    if (data.languages) {
-      const merged = { ...installedPacks, ...data.languages };
-      if (Object.keys(merged).length > PACKS_MAX) throw Error(t("pack.tooMany", { anzahl: PACKS_MAX }));
-      localStorage.setItem(PACKS_KEY, JSON.stringify(merged));
-    }
+    if (packs) localStorage.setItem(PACKS_KEY, JSON.stringify(packs));
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(data.settings));
     if (data.theme) localStorage.setItem(THEME_KEY, data.theme);
     if (data.retention) writeRetention(localStorage, data.retention);
@@ -4388,6 +4390,9 @@ function saveAdmin() {
     return false;
   }
   parkedStale.clear();
+  const reviewWithdrawn = next.legalReviewed && !keepLegalReview(settings, next, legalReviewDraft === adminDraft);
+  if (reviewWithdrawn) next.legalReviewed = false;
+  legalReviewDraft = null;
   const changed = JSON.stringify(next) !== JSON.stringify(settings);
   if (changed) next.savedAt = new Date().toISOString();
   try {
@@ -4399,12 +4404,16 @@ function saveAdmin() {
   if (changed) applySettings(next);
   else settings = next;
   adminDraft = clone(settings);
+  // The page still shows the ticked box: draw it anew without the mark.
+  if (reviewWithdrawn && TEXT_PAGES.includes(adminPage)) renderAdminSection();
   updateAdminChrome();
   $("admin-error").hidden = true;
   toast(
-    storageWorking
-      ? t("savebar.savedToast")
-      : t("savebar.sessionToast"),
+    reviewWithdrawn
+      ? t("editor.legalReviewWithdrawn")
+      : storageWorking
+        ? t("savebar.savedToast")
+        : t("savebar.sessionToast"),
   );
   return true;
 }
@@ -4678,6 +4687,7 @@ $("admin-app").addEventListener("change", (event) => {
     delete adminDraft.translations[el.dataset.localeReviewed].draft;
   } else if (adminDraft && el.dataset.legalReviewed !== undefined) {
     adminDraft.legalReviewed = el.checked;
+    legalReviewDraft = el.checked ? adminDraft : null;
     renderAdminSection();
     updateAdminChrome();
     $("legal-reviewed")?.focus();

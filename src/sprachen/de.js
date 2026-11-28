@@ -323,6 +323,7 @@ export default {
     "editor.legalTitle": "Erklärungen & Bestätigungen",
     "editor.legalReviewedLabel": "Rechtstexte sind geprüft – Entwurfs- und Prüfhinweise in Formular und PDF ausblenden",
     "editor.legalReviewedDone": "Rechtstexte als geprüft markiert. Formular und PDF erscheinen ohne rote Entwurfs- und Prüfhinweise.",
+    "editor.legalReviewWithdrawn": "Gespeichert. Ein Rechtstext hat sich geändert, deshalb gilt „Rechtstexte sind geprüft“ nicht mehr. Bitte prüfe die Texte und setze den Haken neu.",
     "editor.max": "Es sind maximal 40 Einträge pro Bereich möglich.",
     "editor.medicalCount": { one: "{anzahl} Fragen", other: "{anzahl} Fragen" },
     "editor.medicalTitle": "Fragen zur Gesundheit",
