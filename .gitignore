@@ -74,3 +74,8 @@ INKFORM_StorageTest_*
 
 # Lokaler Pfad zu den Studio-Profilen für die Leak-Tests (nur auf diesem Mac)
 /.inkform-studios
+
+# Lokale Konfiguration und Arbeitsdateien (nur auf diesem Mac, nicht ins Repo)
+backups/
+.venv/
+__pycache__/
