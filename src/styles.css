@@ -1031,7 +1031,7 @@ canvas {
   margin: 8px 0 0;
 }
 .error-summary a {
-  display: inline-block;
+  display: block;
   padding: 4px 0;
 }
 [aria-invalid="true"] {
@@ -1553,14 +1553,26 @@ noscript {
   align-items: center;
   gap: 11px;
 }
+.ad-breadcrumb {
+  min-width: 0;
+  white-space: nowrap;
+}
 .ad-breadcrumb strong {
   color: var(--ad-text);
   font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ad-top-actions {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+/* Labels stay on one line and the buttons keep their width; else the language buttons get squeezed. */
+.ad-top-actions .ad-button {
+  flex: none;
+  white-space: nowrap;
 }
 .ad-button {
   display: inline-flex;
@@ -2252,6 +2264,10 @@ fieldset.ad-field > legend {
     padding-left: 25px;
     padding-right: 25px;
   }
+  /* With the language buttons in the bar (setup page) an iPad in landscape has no room for the full path. */
+  .ad-topbar:has(.language-choice:not([hidden])) .ad-breadcrumb > span {
+    display: none;
+  }
   .ad-sidebar {
     padding-left: 12px;
     padding-right: 12px;
@@ -2763,9 +2779,15 @@ fieldset.ad-field > legend {
   flex-wrap: wrap;
   margin: 18px 0;
 }
+/* The edge shadows show that the table goes on to the side; they vanish at the end of the scroll range. */
 .income-table-wrap {
   overflow-x: auto;
   max-width: 100%;
+  background:
+    linear-gradient(to right, var(--ad-panel) 40%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--ad-panel) 40%, transparent) right center / 40px 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.16), transparent) left center / 14px 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.16), transparent) right center / 14px 100% no-repeat scroll;
 }
 .income-table {
   width: 100%;
@@ -2792,15 +2814,36 @@ fieldset.ad-field > legend {
 .income-table td small {
   display: block;
   font-size: 12px;
-  max-width: 200px;
+  max-width: 260px;
   overflow-wrap: anywhere;
   color: var(--ad-muted);
   margin-top: 6px;
 }
-.income-table td:last-child {
+.income-table td:last-child:has(> button) {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+/* Income list: the second row of an entry holds the file name and the buttons, so the first row
+   stays one line high and nothing lies outside the screen on an iPad in portrait. */
+.income-table tr:has(+ .income-entry-actions) td {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+.income-table .income-entry-actions td {
+  padding-top: 0;
+}
+.income-table .income-entry-actions small {
+  max-width: none;
+  margin: 0 0 10px;
+}
+.income-list {
+  min-width: 430px;
+}
+.income-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .income-open {
   color: var(--ad-muted);

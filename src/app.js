@@ -696,6 +696,7 @@ function clearSignature(message = "") {
   $("signature-time").textContent = t("signature.timeAuto");
   $("signature-error").textContent = message;
   $("signature-wrap").removeAttribute("aria-invalid");
+  canvas.removeAttribute("aria-invalid");
   invalidatePdf();
   updateProgress();
 }
@@ -733,6 +734,7 @@ function finishStroke(event) {
     ink.signedAt = new Date();
     $("signature-time").textContent = timeFormat(ink.signedAt);
     $("signature-wrap").removeAttribute("aria-invalid");
+  canvas.removeAttribute("aria-invalid");
   }
   redraw();
   updateProgress();
@@ -856,6 +858,11 @@ form.addEventListener("change", (event) => {
     updateProgress();
   }
 });
+// A page switch jumps to the top at once. A smooth scroll (html has scroll-behavior: smooth) is
+// cancelled when the new page is shorter than the old scroll position, and the page then stays there.
+function toPageTop() {
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
 function validate() {
   const errors = priceErrors();
   form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
@@ -882,13 +889,22 @@ function validate() {
       id: "sober",
       message: t("validate.sober"),
     });
-  MEDICAL.forEach((q) => {
-    if (!choiceValue(q.id))
+  // Three or more open health questions give one entry instead of one each: the list stays short.
+  // Every open question is still marked; the entry jumps to the first one.
+  const openMedical = MEDICAL.filter((q) => !choiceValue(q.id));
+  if (openMedical.length >= 3)
+    errors.push({
+      id: `q-${openMedical[0].id}`,
+      also: openMedical.slice(1).map((q) => `q-${q.id}`),
+      message: `${t("health.title")}: ${t("health.intro")}`,
+    });
+  else
+    openMedical.forEach((q) => {
       errors.push({
         id: `q-${q.id}`,
         message: t("validate.medical", { frage: q.title }),
       });
-  });
+    });
   LEGAL.forEach((item) => {
     if (!$(item.id).checked)
       errors.push({ id: item.id, message: t("validate.legal", { erklaerung: item.title }) });
@@ -913,6 +929,7 @@ function validate() {
     errors.forEach((error) => {
       const target = $(error.id);
       target.setAttribute("aria-invalid", "true");
+      error.also?.forEach((id) => $(id).setAttribute("aria-invalid", "true"));
       const li = document.createElement("li"),
         a = document.createElement("a");
       a.href = "#" + error.id;
@@ -2173,7 +2190,7 @@ async function installListedPack(code) {
     if (installedPacks[code]) {
       translationImport = { ...readTranslationFile(raw, code, installedPacks[code]), file: `sprachen/${code}.json` };
       renderAdminSection();
-      window.scrollTo(0, 0);
+      toPageTop();
       return;
     }
     if (Object.keys(installedPacks).length >= PACKS_MAX) throw Error(t("pack.tooMany", { anzahl: PACKS_MAX }));
@@ -2294,7 +2311,7 @@ function addAppLanguage() {
   translateGroup = null;
   translateMissing = false;
   renderAdminSection();
-  window.scrollTo(0, 0);
+  toPageTop();
   toast(t("appLanguages.added", { sprache: translator(code).name }));
 }
 async function removeAppLanguage(code) {
@@ -2499,7 +2516,7 @@ translationPicker.addEventListener("change", async () => {
     return;
   }
   renderAdminSection();
-  window.scrollTo(0, 0);
+  toPageTop();
 });
 function chooseTranslationFile(target) {
   translationTarget = target;
@@ -2567,7 +2584,7 @@ function applyTranslationImport() {
   translateCode = r.code;
   translateGroup = null;
   renderAdminSection();
-  window.scrollTo(0, 0);
+  toPageTop();
   toast(t("translationFile.applied", { anzahl: count, sprache: r.pack.name }));
 }
 function legalReviewedNotice(noticeKey) {
@@ -3613,6 +3630,7 @@ function finishSetup() {
   setupWay = null;
   adminPage = "overview";
   renderAdminSection();
+  toPageTop();
   toast(t("setup.done"));
   return true;
 }
@@ -4376,10 +4394,23 @@ $("customer-language").addEventListener("click", (event) => {
   switchCustomerLanguage(code);
   $("customer-language").querySelector(`[data-customer-language="${code}"]`)?.focus();
 });
+const PRIVACY_REQUIRED = ["retention", "recipients"];
 function saveAdmin() {
   let next;
   if (settingsBroken) {
     configError(t("settingsLocked.noSave"));
+    return false;
+  }
+  // Retention and recipients are part of the privacy notice. Left empty, the customer form refuses
+  // to create the PDF and asks for the PIN in front of the customer, so they are refused here instead.
+  const missing = PRIVACY_REQUIRED.filter((key) => !adminDraft.studio[key].trim());
+  if (missing.length) {
+    if (adminPage !== "privacy" || editLanguage) {
+      editLanguage = null;
+      adminPage = "privacy";
+      renderAdminSection();
+    }
+    showFieldProblems(missing.map((key) => ({ id: `admin-studio-${key}`, message: t("setup.required") })));
     return false;
   }
   // Compared on the raw draft, like the snapshot taken when the box was ticked.
@@ -4442,7 +4473,7 @@ function openAdminAuthorized(page = "overview") {
   document.title = pageTitle();
   history.replaceState(null, "", "#admin");
   renderAdminSection();
-  window.scrollTo(0, 0);
+  toPageTop();
   $("admin-page-title").tabIndex = -1;
   $("admin-page-title").focus({ preventScroll: true });
 }
@@ -4466,7 +4497,7 @@ function finishAdminLeave() {
   useLanguage(customerLanguage);
   history.replaceState(null, "", "#start");
   document.title = pageTitle(settings.app.brand);
-  window.scrollTo(0, 0);
+  toPageTop();
   resizeCanvas();
   $("studio-open").focus({ preventScroll: true });
 }
@@ -4783,7 +4814,7 @@ $("admin-app").addEventListener("click", (event) => {
     adminPage = button.dataset.adminPage;
     translationImport = null;
     renderAdminSection();
-    window.scrollTo(0, 0);
+    toPageTop();
     (area && document.querySelector(`${area} [data-admin-page="${button.dataset.adminPage}"]`) || $("admin-page-title")).focus({ preventScroll: true });
   }
   if (button.dataset.setTheme) setTheme(button.dataset.setTheme);
@@ -4794,7 +4825,7 @@ $("admin-app").addEventListener("click", (event) => {
     translateGroup = null;
     translateMissing = false;
     renderAdminSection();
-    window.scrollTo(0, 0);
+    toPageTop();
   }
   if (button.dataset.removeLanguage) removeAppLanguage(button.dataset.removeLanguage);
   if (button.dataset.installPack) installListedPack(button.dataset.installPack);
@@ -4803,7 +4834,7 @@ $("admin-app").addEventListener("click", (event) => {
     editLanguage = button.dataset.editTexts;
     adminPage = "content";
     renderAdminSection();
-    window.scrollTo(0, 0);
+    toPageTop();
   }
   if (button.dataset.editLanguage) {
     editLanguage = button.dataset.editLanguage === adminDraft.locale.content ? null : button.dataset.editLanguage;
@@ -4875,7 +4906,7 @@ $("admin-app").addEventListener("click", (event) => {
     case "translate-back":
       translateCode = null;
       renderAdminSection();
-      window.scrollTo(0, 0);
+      toPageTop();
       break;
     case "setup-finish":
       finishSetup();
