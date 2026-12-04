@@ -540,6 +540,9 @@ export function createIncomeFeature({
     if (retention) retention.innerHTML = retentionView();
     onChange();
   }
+  // The deadline the anonymization preview was drawn with. Anonymizing cannot be undone, so it only
+  // runs with the deadline the owner sees on the screen.
+  let shownIncomeYears;
   // Admin page "Aufbewahrung": deadlines, deletion list for consent PDFs, anonymization.
   function retentionView() {
     try {
@@ -548,6 +551,7 @@ export function createIncomeFeature({
       const { pdfYears, incomeYears } = readRetention(storage),
         all = store.list(),
         day = today();
+      shownIncomeYears = incomeYears;
       const pdfDue = dueForPdfDeletion(all, pdfYears, day),
         anonDue = dueForAnonymization(all, incomeYears, day),
         waitingRows = waitingForPdfDeletion(all, incomeYears, day),
@@ -757,8 +761,14 @@ export function createIncomeFeature({
       }
       if (button.dataset.retentionAction === "anonymize") {
         const day = today(),
-          rows = dueForAnonymization(store.list(), readRetention(storage).incomeYears, day);
-        if (rows.length)
+          years = readRetention(storage).incomeYears,
+          rows = dueForAnonymization(store.list(), years, day);
+        // The deadline was changed after the preview was drawn (it is saved while typing): show the
+        // new preview first; the owner taps again on what is then on the screen.
+        if (years !== shownIncomeYears) {
+          redrawRetention();
+          notify(t("retention.saved"));
+        } else if (rows.length)
           confirmed(
             {
               title: t("ask.anonymize.title", { anzahl: rows.length }),

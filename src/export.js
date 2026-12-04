@@ -130,11 +130,26 @@ export function validateExportLog(value) {
     return { from, to, type: entry.type, at: entry.at, ids: [...new Set(entry.ids)] };
   });
 }
+// A damaged entry does not hide the others: the next export writes the list anew from what is read
+// here, so an empty result would delete the whole history and months would count as not exported.
 export function readExportLog(storage) {
+  let value;
   try {
-    return validateExportLog(JSON.parse(storage.getItem(EXPORT_LOG_KEY) || "[]"));
+    value = JSON.parse(storage.getItem(EXPORT_LOG_KEY) || "[]");
   } catch (_) {
     return [];
+  }
+  try {
+    return validateExportLog(value);
+  } catch (_) {
+    if (!Array.isArray(value)) return [];
+    return value.slice(-1000).flatMap((entry) => {
+      try {
+        return validateExportLog([entry]);
+      } catch (_) {
+        return [];
+      }
+    });
   }
 }
 

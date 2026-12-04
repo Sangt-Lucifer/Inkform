@@ -3009,7 +3009,14 @@ async function restoreBackup(value) {
     },
     files: () => exportFeature.restore(pdfs),
   });
-  await exportFeature.sync();
+  // The data is already replaced. A failed comparison of the PDF store must not stop the reload:
+  // else the page would go on with the old state in memory and could write it over the restored one.
+  // The comparison runs again at every start.
+  try {
+    await exportFeature.sync();
+  } catch (error) {
+    console.error("Export-Archiv nicht abgeglichen:", error);
+  }
   sessionStorage.setItem("inkform.restored", data.createdAt);
   return true;
 }

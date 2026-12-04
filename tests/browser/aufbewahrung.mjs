@@ -82,6 +82,10 @@ check("Als gelöscht markiert: Datum gespeichert, Eintrag verschwindet aus der L
 
 // Anonymization after 10 years: r1 and r4.
 check("Vor dem Anonymisieren: Verweis auf die Gesamtsicherung statt auf eine Einnahmen-Datei", await ev(`(b=>!!b&&b.textContent.trim()===t('retention.backupFirst')&&!document.querySelector('#retention-content [data-income-action="backup"]'))(document.querySelector('#retention-content [data-admin-page="backup"]'))`));
+// A deadline typed but not yet shown in the preview: the tap shows the new preview and changes nothing.
+await ev(`(()=>{const el=document.getElementById('retention-income-years');el.value='1';el.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-retention-action="anonymize"]').click()})()`);
+check("Frist getippt, Vorschau noch alt: Tippen auf Anonymisieren fragt nicht und ändert nichts", await ev(`!document.querySelector('dialog[open]')&&!incomeRecords().some(r=>r.anonymizedAt)`));
+await deadlines({ income: '10' });
 check("Vorschau: 2 Einträge zur Anonymisierung", await ev(`document.querySelector('[data-retention-action="anonymize"]').textContent.includes('2 Einträge')`));
 await ev(`document.querySelector('[data-retention-action="anonymize"]').click()`);
 await answer();

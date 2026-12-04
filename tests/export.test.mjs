@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { addRemovedIds, periodExported, readRemovedIds } from "../src/export.js";
 import { createIncomeStore } from "../src/income.js";
 import { dueForPdfDeletion } from "../src/retention.js";
-import { consentFileName, createExportFeature, exportPeriod, unexportedMonths, validateExportLog, exportPlan, exportable, formatSize, previousMonth, uniqueNames } from "../src/export.js";
+import { EXPORT_LOG_KEY, consentFileName, createExportFeature, exportPeriod, readExportLog, unexportedMonths, validateExportLog, exportPlan, exportable, formatSize, previousMonth, uniqueNames } from "../src/export.js";
 import { anonymizeRecord } from "../src/retention.js";
 
 const row = (id, date, extra = {}) => ({
@@ -394,6 +394,15 @@ test("months not yet exported: per consent, from the ids of the saved ZIP", () =
   const legacy = [{ from: "2026-03-01", to: "2026-03-31", type: "all", at: "2026-04-02T10:00:00.000Z" }];
   assert.deepEqual(unexportedMonths(records, archived, legacy, "2026-04-10"), []);
   assert.deepEqual(unexportedMonths(later, new Set([...archived, "c"]), legacy, "2026-04-10"), ["2026-03"]);
+});
+
+test("export log: a damaged entry does not hide the others", () => {
+  const entry = { from: "2026-03-01", to: "2026-03-31", type: "all", at: "2026-04-02T10:00:00.000Z" };
+  const stored = (value) => ({ getItem: (key) => (key === EXPORT_LOG_KEY ? value : null) });
+  assert.deepEqual(readExportLog(stored(JSON.stringify([entry, { type: "alles" }, null, entry]))), [entry, entry]);
+  assert.deepEqual(readExportLog(stored(JSON.stringify({ not: "a list" }))), []);
+  assert.deepEqual(readExportLog(stored("{broken")), []);
+  assert.deepEqual(readExportLog(stored(null)), []);
 });
 
 test("export log: ids are optional and checked; older logs stay readable", () => {
