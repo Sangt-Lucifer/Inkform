@@ -251,6 +251,23 @@ test("shipped language packs bring complete draft form translations and keep own
   }
 });
 
+test("legal texts from a pack withdraw the reviewed mark; other pack texts keep it", async () => {
+  const validated = validatePacks(await readPacks(await readLanguages()));
+  addLanguages(validated);
+  try {
+    const reviewed = { ...structuredClone(DEFAULT_SETTINGS), legalReviewed: true };
+    const filled = withPackTranslations(reviewed, { es: validated.es });
+    assert.ok(filled.translations.es.app.privacyTemplate, "Paket bringt Rechtstexte mit");
+    assert.equal(filled.legalReviewed, false, "ungeprüfte Rechtstexte aus dem Paket nehmen den Haken weg");
+    assert.equal(reviewed.legalReviewed, true, "Eingabe bleibt unverändert");
+    const headlineOnly = withPackTranslations(reviewed, { es: { ...validated.es, form: { app: { headline: "Título" } } } });
+    assert.equal(headlineOnly.translations.es.app.headline, "Título");
+    assert.equal(headlineOnly.legalReviewed, true, "Texte ohne Rechtsbezug lassen den Haken stehen");
+  } finally {
+    addLanguages({});
+  }
+});
+
 test("packs with pdfFont 'system' are valid and formReady even with CJK/Arabic characters", () => {
   const sys = { ...copy(), locale: "zh-CN", dir: "ltr", pdfFont: "system", texts: { ...pack.texts, "pdf.headerLabel": "纹身同意书" } };
   const clean = validatePack("zh", sys);

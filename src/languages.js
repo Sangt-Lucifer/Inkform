@@ -256,7 +256,9 @@ export function legalTexts(settings) {
     (settings.legal ?? []).map((item) => [item.id, item.title ?? null, item.text ?? null]),
     Object.keys(settings.translations ?? {})
       .sort()
-      .map((code) => [code, pick(settings.translations[code]), translatedLegal(settings.translations[code]?.legal)]),
+      .map((code) => [code, pick(settings.translations[code]), translatedLegal(settings.translations[code]?.legal)])
+      // A language without any legal text vouches for nothing.
+      .filter(([, texts, legal]) => legal.length || texts.some((text) => text !== null)),
   ]);
 }
 // A changed legal text withdraws the mark. `confirmed`: the owner ticked it for exactly these texts.
@@ -287,7 +289,11 @@ export function withPackTranslations(settings, packs) {
     translations ??= structuredClone(settings.translations ?? {});
     translations[code] = tr;
   }
-  return translations ? { ...settings, translations } : settings;
+  if (!translations) return settings;
+  const next = { ...settings, translations };
+  // Legal texts from a pack were not reviewed by the studio: they withdraw the reviewed mark.
+  if (next.legalReviewed && legalTexts(settings) !== legalTexts(next)) next.legalReviewed = false;
+  return next;
 }
 
 function filledIn(settings, code) {

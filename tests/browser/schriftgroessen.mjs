@@ -52,6 +52,33 @@ const MEASURE = `(() => {
   }
   return { hits: out, all, overflow: document.documentElement.scrollWidth > innerWidth };
 })()`;
+// Admin area (all pages and open dialogs): nothing below 12 px, inputs 16 px. The small form
+// preview on the overview is a miniature picture of the form and does not count.
+const ADMIN_MEASURE = `(() => {
+  const out = [];
+  const name = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + [...el.classList].join('.') : '');
+  const visible = (el) => {
+    const s = getComputedStyle(el);
+    return el.getClientRects().length && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) !== 0 &&
+      !(s.position === 'absolute' && s.clip === 'rect(0px, 0px, 0px, 0px)') && !el.closest('[aria-hidden="true"],.sr-only,.visually-hidden,.ad-preview');
+  };
+  const roots = [document.getElementById('admin-app'), ...document.querySelectorAll('dialog[open]')].filter((r) => r && !r.hidden);
+  for (const root of roots) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!n.textContent.trim() || !visible(el) || el.closest('svg,style,script')) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (size < 12) out.push({ el: name(el), size, min: 12, text: n.textContent.trim().slice(0, 40) });
+    }
+    for (const el of root.querySelectorAll('.ad-field input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.ad-field select,.ad-field textarea')) {
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (visible(el) && size < 16) out.push({ el: name(el), size, min: 16, text: el.id });
+    }
+  }
+  return { hits: out, overflow: document.documentElement.scrollWidth > innerWidth };
+})()`;
+const ADMIN_PAGES = ["overview", "income", "export", "studio", "texts", "languages", "backup", "retention", "ipad"];
 const baseline = process.env.INKFORM_FONT_BASELINE
   ? JSON.parse(await readFile(process.env.INKFORM_FONT_BASELINE, "utf8"))
   : null;
@@ -95,6 +122,27 @@ for (const vp of viewports) {
   sizes[vp.label] = Object.fromEntries(runs.flatMap((r) => r.all.map((a) => [a.key, a.size])));
   if (vp.width === 820) await screenshot("schrift-ipad-hoch");
   report[vp.label + " overflow"] = runs.some((r) => r.overflow);
+  // Admin pages.
+  const adminHits = [];
+  let adminOverflow = false;
+  await ev(`openAdmin('overview')`);
+  await until(`document.getElementById('admin-pin-dialog').open || adminAccess.isUnlocked()`);
+  if (await ev(`document.getElementById('admin-pin-dialog').open`)) {
+    // The PIN dialog belongs to the admin area too.
+    adminHits.push(...(await ev(ADMIN_MEASURE)).hits.map((h) => ({ page: "pin", ...h })));
+    await ev(`unlockAdmin()`);
+  }
+  await until(`adminAccess.isUnlocked() && !document.getElementById('admin-app').hidden`);
+  for (const page of ADMIN_PAGES) {
+    await ev(`openAdminAuthorized(${JSON.stringify(page)})`);
+    const r = await ev(ADMIN_MEASURE);
+    adminHits.push(...r.hits.map((h) => ({ page, ...h })));
+    adminOverflow ||= r.overflow;
+  }
+  if (vp.width === 820) await screenshot("schrift-admin-ipad-hoch");
+  await ev(`finishAdminLeave()`);
+  report[vp.label + " admin"] = adminHits;
+  report[vp.label + " admin overflow"] = adminOverflow;
 }
 await writeFile(OUT + "/schriftgroessen.json", JSON.stringify(report, null, 2));
 await writeFile(OUT + "/schriftgroessen-alle.json", JSON.stringify(sizes, null, 2));
@@ -103,6 +151,10 @@ for (const vp of viewports) {
   if (hits.length) console.log(vp.label, JSON.stringify(hits.slice(0, 15), null, 1));
   check(`${vp.label}: Texte und Eingaben ≥ 16 px, nichts unter 14 px (${hits.length} Abweichungen)`, hits.length === 0);
   check(`${vp.label}: kein seitliches Scrollen`, !report[vp.label + " overflow"]);
+  const adminHits = report[vp.label + " admin"];
+  if (adminHits.length) console.log(vp.label, "Admin", JSON.stringify(adminHits.slice(0, 15), null, 1));
+  check(`${vp.label}: Admin nichts unter 12 px, Eingaben 16 px (${adminHits.length} Abweichungen)`, adminHits.length === 0);
+  check(`${vp.label}: Admin ohne seitliches Scrollen`, !report[vp.label + " admin overflow"]);
   if (baseline?.[vp.label]) {
     const smaller = Object.entries(sizes[vp.label]).filter(([k, v]) => k in baseline[vp.label] && v < baseline[vp.label][k]);
     if (smaller.length) console.log("kleiner als vorher:", JSON.stringify(smaller.slice(0, 20)));

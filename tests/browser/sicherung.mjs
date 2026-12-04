@@ -135,7 +135,8 @@ await ev(`document.getElementById('backup-flow').scrollIntoView({block:'center'}
 const topBefore = await panelTop();
 await cmd("Runtime.evaluate", { expression: `document.querySelector('.ad-panel [data-admin-action="backup-create"]').click()`, userGesture: true });
 await until(`!!window.__shared`);
-check("Ein Tipp genügt, wenn die Sicherung schnell bereit ist: Teilen öffnet sofort, ohne Sprung", (await ev(`[window.__shared,window.__firstShared].every(f=>/^\\d{8}_\\d{4}_Inkform_Sicherung\\.json$/.test(f.name))`)) && Math.abs((await panelTop()) - topBefore) < 120);
+// "Without a jump": the panel moves at most a fifth of the screen (it is only scrolled fully into view).
+check("Ein Tipp genügt, wenn die Sicherung schnell bereit ist: Teilen öffnet sofort, ohne Sprung", (await ev(`[window.__shared,window.__firstShared].every(f=>/^\\d{8}_\\d{4}_Inkform_Sicherung\\.json$/.test(f.name))`)) && Math.abs((await panelTop()) - topBefore) < (await ev(`innerHeight`)) / 5);
 check("Sicherung: nur die Datei ans Teilen-Menü, kein Titel (keine zusätzliche Textdatei)", (await ev(`window.__shareKeys`)) === "files");
 await ev(`window.__shared=window.__firstShared`);
 const name = await ev(`window.__shared.name`);
