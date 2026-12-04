@@ -480,6 +480,7 @@ export default {
     "income.copyRemove": "Delete PDF copy from the app",
     "income.copyRestore": "A PDF copy deleted from the app cannot be brought back.",
     "income.customer": "Name per the consent",
+    "income.damaged": "Unreadable entries: {anzahl}. They are missing here; the others are shown. Editing, output and backup are blocked. Please restore the last full backup.",
     "income.daily": "Daily totals by artist",
     "income.date": "Tattoo appointment",
     "income.day": "{datum} · {artist}: <strong>{summe}</strong> · {termine} appointments",

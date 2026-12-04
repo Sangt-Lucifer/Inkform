@@ -481,6 +481,7 @@ export default {
     "income.copyRemove": "PDF-Kopie aus der App löschen",
     "income.copyRestore": "Eine aus der App gelöschte PDF-Kopie lässt sich nicht zurückholen.",
     "income.customer": "Name laut Einwilligung",
+    "income.damaged": "Nicht lesbare Einträge: {anzahl}. Sie fehlen hier, die übrigen werden angezeigt. Ändern, Ausgeben und Sichern sind gesperrt. Bitte die letzte Gesamtsicherung einspielen.",
     "income.daily": "Tagessummen je Artist",
     "income.date": "Tattoo-Termin",
     "income.day": "{datum} · {artist}: <strong>{summe}</strong> · {termine} Termine",

@@ -199,3 +199,17 @@ test("old backups without pdfMissing still import unchanged", () => {
   store.merge({ schemaVersion: 1, records: [row] });
   assert.deepEqual(store.list(), [row]);
 });
+test("a damaged entry: the others stay readable for showing, every write stays refused", () => {
+  const storage = memory(),
+    records = [row(), { id: "kaputt", date: "kein Datum" }, row({ id: "two" }), row({ id: "two", customer: "Doppelt" })];
+  storage.setItem(INCOME_KEY, JSON.stringify({ schemaVersion: 1, records }));
+  const store = createIncomeStore(storage),
+    before = storage.getItem(INCOME_KEY);
+  assert.throws(() => store.list());
+  const shown = store.listReadable();
+  assert.deepEqual(shown.records.map((r) => r.id), ["consent-1", "two"]);
+  assert.equal(shown.damaged, 2);
+  assert.throws(() => store.add(row({ id: "neu" })));
+  assert.equal(storage.getItem(INCOME_KEY), before, "nothing was written or dropped");
+  assert.deepEqual(createIncomeStore(memory()).listReadable(), { records: [], damaged: 0 });
+});

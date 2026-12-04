@@ -42,9 +42,21 @@ export function studioInitials(name, fallback = "IS") {
 }
 
 // File-name part from customer names: letters and digits of any script are kept.
-export function fileSlug(text, max = 100) {
-  return String(text ?? "")
+// File systems limit a name to 255 bytes, not characters: a letter outside Latin takes 2 to 4 bytes
+// in UTF-8. The cut is made by bytes as well and never inside a character; the rest of the limit is
+// left for date, time, prefix and ending of the file name.
+export function fileSlug(text, max = 100, maxBytes = 180) {
+  const clean = String(text ?? "")
     .normalize("NFC")
-    .replace(/[^\p{L}\p{N}_-]/gu, "_")
-    .slice(0, max);
+    .replace(/[^\p{L}\p{N}_-]/gu, "_");
+  let slug = "",
+    bytes = 0;
+  for (const char of clean) {
+    const code = char.codePointAt(0),
+      size = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+    if (slug.length + char.length > max || bytes + size > maxBytes) break;
+    slug += char;
+    bytes += size;
+  }
+  return slug;
 }

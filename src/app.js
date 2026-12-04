@@ -38,7 +38,6 @@ import {
   pluralForms,
   usePrintableCheck,
   validatePack,
-  validatePacks,
   languageRegion,
   flagEmoji,
   markField,
@@ -77,6 +76,8 @@ import { ICON_EDGE, ICON_KEY, LOGO_DB, LOGO_EDGE, LOGO_KEY, checkIcon, checkLogo
 import {
   BACKUP_INTERVALS,
   BACKUP_INTERVAL_KEY,
+  BACKUP_KIND,
+  STUDIO_KIND,
   applyRemovals,
   createFullBackup,
   createStudioSettings,
@@ -971,7 +972,8 @@ updateProgress();
 function showDialog(id) {
   if (id === "reset-dialog")
     $("reset-save-warning").hidden = !pdfArtifact || pdfArtifact.isTest || pdfArtifact.confirmed;
-  $(id).showModal();
+  // Older iPadOS throws when a dialog that is already open is opened again.
+  if (!$(id).open) $(id).showModal();
 }
 // One window for every question before deleting or replacing data: resolves true only on the
 // confirm button; cancel, Escape and any other close (e.g. locking) resolve false.
@@ -1039,6 +1041,8 @@ function resetCustomerForm() {
   $("error-summary").hidden = true;
   form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
   $("reset-dialog").close();
+  // The app may run over midnight: the date picker follows the day for every new form.
+  $("birthDate").max = localDate();
   updateProgress();
   window.scrollTo({ top: 0, behavior: "smooth" });
   toast(t("customer.newFormReady"));
@@ -1611,7 +1615,8 @@ async function savePdfToFiles() {
   const artifact = pdfArtifact,
     file = new File([artifact.blob], artifact.filename, { type: "application/pdf" });
   nativeShareInFlight = true;
-  $("pdf-share").disabled = true;
+  // "Weiter" does nothing while the share sheet is open; shown as off instead of ignoring the tap.
+  $("pdf-share").disabled = $("pdf-next").disabled = true;
   try {
     // Invoke before the first await to retain Safari user activation. Only the file: with a title
     // or text, "In Dateien sichern" on iPadOS also stores that as an extra .txt file.
@@ -1626,7 +1631,7 @@ async function savePdfToFiles() {
           : t("share.failed");
   } finally {
     nativeShareInFlight = false;
-    $("pdf-share").disabled = false;
+    $("pdf-share").disabled = $("pdf-next").disabled = false;
   }
 }
 $("pdf-share").addEventListener("click", savePdfToFiles);
@@ -1782,12 +1787,13 @@ window.inkformIdle = () => !updateBlockers().length;
 // The new version took over while input was being made: the page stays; tell only the owner.
 window.addEventListener("inkform-update-deferred", () => {
   if (adminOpen) toast(t("ipad.updateBusy"));
-  showOfflineDetails();
+  showOfflineDetails().catch(() => {});
 });
 async function offlineDetails() {
   const worker = (w) => (w ? `${w.state} ${new URL(w.scriptURL).pathname}` : "–");
   const registration = await navigator.serviceWorker?.getRegistration().catch(() => null);
-  const copies = await caches?.keys().catch(() => []);
+  // Without HTTPS (plain http in the local network) the browser has no "caches" at all.
+  const copies = await globalThis.caches?.keys().catch(() => []);
   return [
     ["ipad.detailAddress", location.href],
     ["ipad.detailController", worker(navigator.serviceWorker?.controller)],
@@ -2069,9 +2075,12 @@ const ADD_LANGUAGES = [
     "ig", "be", "tg", "ky", "tk", "eo", "fy", "gd", "br", "co", "rm",
   ]),
 ];
-let regionCodes = null;
+let regionCodes = null,
+  regionLocale = null;
 function regionList() {
-  if (regionCodes) return regionCodes;
+  // Names and order follow the language of the admin area; a language switch draws the list anew.
+  if (regionCodes && regionLocale === language().locale) return regionCodes;
+  regionLocale = language().locale;
   const names = new Intl.DisplayNames([language().locale], { type: "region", fallback: "none" }),
     letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
     list = [];
@@ -2471,7 +2480,13 @@ function renameAppLanguage(input) {
     input.value = pack.name;
     return;
   }
-  changePacks({ ...installedPacks, [translateCode]: { ...pack, name } });
+  try {
+    changePacks({ ...installedPacks, [translateCode]: { ...pack, name } });
+  } catch (error) {
+    input.value = pack.name;
+    toast(error.message);
+    return;
+  }
   renderAdminSection();
 }
 // Translation file (see translationFile in languages.js): download for one language, upload with a
@@ -2932,12 +2947,27 @@ async function createBackup() {
     start.querySelector("span").textContent = t("backup.create");
   }
 }
+// A second tap while the share sheet opens would start a second one; it is refused and would show
+// "failed" although the first one goes through.
+let backupSaving = false;
 function saveBackup() {
   const file = preparedBackup;
-  if (!file) return;
-  saveFile(file).then(
+  if (!file || backupSaving) return;
+  backupSaving = true;
+  const button = document.querySelector('[data-admin-action="backup-save"]');
+  if (button) button.disabled = true;
+  const done = () => {
+    backupSaving = false;
+    // The page may have been drawn anew meanwhile: the button is looked up again.
+    const shown = document.querySelector('[data-admin-action="backup-save"]');
+    if (shown) shown.disabled = false;
+  };
+  saveFile(file).finally(done).then(
     (way) => {
-      localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
+      // The file is saved; a full storage must not hide that. Only the reminder date is lost then.
+      try {
+        localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
+      } catch (_) {}
       preparedBackup = null;
       // The owner may have switched pages while the share sheet was open.
       if (adminOpen && (adminPage === "backup" || adminPage === "overview")) renderAdminSection();
@@ -4227,7 +4257,7 @@ function renderAdminSection() {
     exportFeature.preview();
     exportFeature.usage();
   }
-  if (adminPage === "ipad") showOfflineDetails();
+  if (adminPage === "ipad") showOfflineDetails().catch(() => {});
   updateAdminChrome();
   updateThemeButtons();
 }
@@ -4286,7 +4316,8 @@ function applySettings(next, { initial = false } = {}) {
     JSON.stringify(previous.studio) !== JSON.stringify(next.studio) ||
     previous.app.privacyTemplate !== next.app.privacyTemplate;
   if (!initial) {
-    clearSignature(t("signature.settingsChanged"));
+    // The note stays in the customer form, so it is written in the customer's language.
+    clearSignature(inLanguage(customerLanguage, () => t("signature.settingsChanged")));
     invalidatePdf();
   }
   settings = next;

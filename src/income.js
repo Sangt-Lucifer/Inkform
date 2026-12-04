@@ -142,6 +142,28 @@ export function createIncomeStore(storage) {
   }
   return {
     list: () => read().records,
+    // For showing only: the entries that can be read, and how many cannot. Every write and every
+    // export or backup keeps using the strict list, so a damaged entry is never dropped or saved over.
+    listReadable() {
+      const raw = storage.getItem(INCOME_KEY);
+      if (!raw) return { records: [], damaged: 0 };
+      const value = JSON.parse(raw);
+      if (!value || !Array.isArray(value.records)) throw Error(t("income.unsupportedBackup"));
+      const records = [],
+        ids = new Set();
+      let damaged = 0;
+      for (const entry of value.records) {
+        try {
+          const row = validateIncomeRecord(entry);
+          if (ids.has(row.id)) throw Error(t("income.duplicateIds"));
+          ids.add(row.id);
+          records.push(row);
+        } catch (_) {
+          damaged++;
+        }
+      }
+      return { records, damaged };
+    },
     add: (record) =>
       mutate((records) => {
         const row = validateIncomeRecord(record);
@@ -460,8 +482,18 @@ export function createIncomeFeature({
     try {
       if (!isUnlocked())
         return `<p class="ad-notice">${th("income.unlock")}</p>`;
-      const all = store.list(),
-        rows = selectIncome(all, filters),
+      // One damaged entry must not hide the whole list: the readable entries are shown with a
+      // warning, and every button that would write or export stays off.
+      let all,
+        damaged = 0;
+      try {
+        all = store.list();
+      } catch (error) {
+        ({ records: all, damaged } = store.listReadable());
+        if (!damaged) throw error;
+      }
+      const locked = damaged ? " disabled" : "";
+      const rows = selectIncome(all, filters),
         summary = summarizeIncome(rows),
         inApp = copies();
       const artistNames = new Map();
@@ -489,6 +521,7 @@ export function createIncomeFeature({
       }
       return `<section class="ad-panel"><div class="ad-panel-header"><h2>${th("income.title")}</h2></div><div class="ad-panel-body">
       <p class="ad-section-copy">${th("income.intro")}</p>
+      ${damaged ? `<div class="ad-error" role="alert">${th("income.damaged", { anzahl: damaged })}</div>` : ""}
       <div class="income-filters">
       <label>${th("csv.artist")}<select id="income-filter-artist">${option("", t("income.allArtists"), artistSelection)}${artists
         .filter(Boolean)
@@ -509,9 +542,9 @@ export function createIncomeFeature({
         },
       ).join("")}</select></label></div>
       <div class="income-summary"><strong>${money(summary.totalCents)}<small>${th("income.sumKnown")}</small></strong><strong>${summary.count}<small>${th("income.consents")}</small></strong><strong>${summary.open}<small>${th("income.openNotInSum")}</small></strong></div>
-      <div class="ad-actions-row income-actions"><button class="ad-button primary" data-income-action="add">${th("income.add")}</button><button class="ad-button" data-income-action="pdf"${rows.length ? "" : " disabled"}>${th("income.listPdf")}</button><button class="ad-button" data-income-action="csv"${rows.length ? "" : " disabled"}>${th("income.listCsv")}</button></div>
+      <div class="ad-actions-row income-actions"><button class="ad-button primary" data-income-action="add"${locked}>${th("income.add")}</button><button class="ad-button" data-income-action="pdf"${rows.length && !damaged ? "" : " disabled"}>${th("income.listPdf")}</button><button class="ad-button" data-income-action="csv"${rows.length && !damaged ? "" : " disabled"}>${th("income.listCsv")}</button></div>
       <p class="ad-preview-note">${th("income.newNote")}</p>
-      <div class="income-table-wrap"><table class="income-table income-list"><caption>${th("income.tableCaption")}</caption><thead><tr><th>${th("pdf.appointment")}</th><th>${th("csv.artist")}</th><th>${th("csv.name")}</th><th>${th("income.colTotal")}</th><th>${th("income.colDeposit")}</th></tr></thead><tbody>${rows.length ? rows.map((r) => `<tr><td>${e(dateDe(r.date))}</td><td>${e(r.artist || t("common.unassigned"))}</td><td>${e(r.customer)}${r.pdfMissing ? ` <span class="income-open">${th("income.pdfMissing")}</span>` : ""}${r.pdfDeletedAt ? `<small>${th("income.pdfDeletedOn", { datum: dateDe(r.pdfDeletedAt) })}</small>` : ""}${r.pdfRemovedAt ? `<small>${th("income.pdfRemoved")}</small>` : ""}</td><td>${r.totalCents === null ? `<span class="income-open">${th("income.priceOpen")}</span>` : money(r.totalCents, r.currency)}</td><td>${r.depositCents === null ? "–" : money(r.depositCents, r.currency)}</td></tr><tr class="income-entry-actions"><td colspan="5">${r.source ? `<small>${e(r.source)}</small>` : ""}<span class="income-buttons"><button class="ad-button" data-income-edit="${e(r.id)}" aria-label="${th("income.editAria", { name: r.customer })}">${th("income.edit")}</button><button class="ad-button danger" data-income-remove="${e(r.id)}" aria-label="${th("income.removeAria", { name: r.customer })}">${th("editor.remove")}</button>${inApp.has(r.id) ? `<button class="ad-button" data-income-copy="${e(r.id)}" aria-label="${th("income.copyAria", { name: r.customer })}">${th("income.copyRemove")}</button>` : ""}</span></td></tr>`).join("") : `<tr><td colspan="5">${th("income.none")}</td></tr>`}</tbody></table></div>
+      <div class="income-table-wrap"><table class="income-table income-list"><caption>${th("income.tableCaption")}</caption><thead><tr><th>${th("pdf.appointment")}</th><th>${th("csv.artist")}</th><th>${th("csv.name")}</th><th>${th("income.colTotal")}</th><th>${th("income.colDeposit")}</th></tr></thead><tbody>${rows.length ? rows.map((r) => `<tr><td>${e(dateDe(r.date))}</td><td>${e(r.artist || t("common.unassigned"))}</td><td>${e(r.customer)}${r.pdfMissing ? ` <span class="income-open">${th("income.pdfMissing")}</span>` : ""}${r.pdfDeletedAt ? `<small>${th("income.pdfDeletedOn", { datum: dateDe(r.pdfDeletedAt) })}</small>` : ""}${r.pdfRemovedAt ? `<small>${th("income.pdfRemoved")}</small>` : ""}</td><td>${r.totalCents === null ? `<span class="income-open">${th("income.priceOpen")}</span>` : money(r.totalCents, r.currency)}</td><td>${r.depositCents === null ? "–" : money(r.depositCents, r.currency)}</td></tr><tr class="income-entry-actions"><td colspan="5">${r.source ? `<small>${e(r.source)}</small>` : ""}<span class="income-buttons"><button class="ad-button" data-income-edit="${e(r.id)}"${locked} aria-label="${th("income.editAria", { name: r.customer })}">${th("income.edit")}</button><button class="ad-button danger" data-income-remove="${e(r.id)}"${locked} aria-label="${th("income.removeAria", { name: r.customer })}">${th("editor.remove")}</button>${inApp.has(r.id) ? `<button class="ad-button" data-income-copy="${e(r.id)}"${locked} aria-label="${th("income.copyAria", { name: r.customer })}">${th("income.copyRemove")}</button>` : ""}</span></td></tr>`).join("") : `<tr><td colspan="5">${th("income.none")}</td></tr>`}</tbody></table></div>
       <details class="income-daily"><summary>${th("income.daily")}</summary><ul>${
         [...daily.values()]
           .map((day) => {

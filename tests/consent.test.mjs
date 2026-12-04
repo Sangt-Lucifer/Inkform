@@ -47,4 +47,10 @@ test("file names keep letters of any script and replace everything else", () => 
   assert.equal(fileSlug("Yıldız_Ayşe"), "Yıldız_Ayşe");
   assert.equal(fileSlug("O'Brien/../x y"), "O_Brien____x_y");
   assert.equal(fileSlug("a".repeat(150)).length, 100);
+  // Cut by bytes too (255-byte limit of file systems), never inside a character.
+  const bytes = (s) => new TextEncoder().encode(s).length;
+  assert.equal(fileSlug("я".repeat(150)), "я".repeat(90));
+  assert.equal(bytes(fileSlug("語".repeat(150))), 180);
+  assert.equal(fileSlug("𠀋".repeat(150)), "𠀋".repeat(45));
+  assert.equal(fileSlug("a".repeat(99) + "𠀋"), "a".repeat(99));
 });
