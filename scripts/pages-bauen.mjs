@@ -6,7 +6,8 @@
 //   node scripts/pages-bauen.mjs --ohne-studios  without studio profiles, only the neutral checks
 //
 // Order: committed core -> blanko build in memory -> blanko check and leak tests (stop on red) ->
-// write exactly those bytes plus .nojekyll -> read back and compare checksums -> commit as Sven,
+// write exactly those bytes plus .nojekyll -> read back and compare checksums -> commit as the author
+// configured for this repository (git config user.name / user.email),
 // message "Inkform blanko <version> (Kern <hash of main>)".
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -20,7 +21,22 @@ import { buildProfile, resolveProfileDir, root } from "./build.mjs";
 export const BRANCH = "gh-pages";
 // Git without hooks, file system monitor or attributes from outside the repository.
 const SAFE_GIT = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.attributesFile=/dev/null"];
-const AUTHOR = ["-c", "user.name=Sven", "-c", "user.email=sven@inkform.invalid", "-c", "commit.gpgsign=false"];
+// The author comes from the git configuration of the repository, the same one as for commits on main:
+// no name or address is kept in this script.
+const authorArgs = ({ name, email }) => ["-c", `user.name=${name}`, "-c", `user.email=${email}`, "-c", "commit.gpgsign=false"];
+function configuredAuthor(repo) {
+  const read = (key) => {
+    try {
+      return execFileSync("git", ["-C", repo, "config", key], { encoding: "utf8" }).trim();
+    } catch {
+      return "";
+    }
+  };
+  const name = read("user.name"),
+    email = read("user.email");
+  if (!name || !email) throw new Error("Kein Git-Autor eingestellt (git config user.name / user.email); nichts committet.");
+  return { name, email };
+}
 // Build path -> path in gh-pages: the hosted app at the top level.
 export const PAGES_FILES = new Map(BLANKO_FILES.filter((n) => n.startsWith("dist/")).map((n) => [n, n.slice("dist/".length)]));
 const PAGES_DIRS = ["icons", "licenses", "sprachen"];
@@ -79,8 +95,9 @@ function checkStaged(inPages, out) {
 
 // repo, requireClean, env, home, places and leakCheck exist for the tests, which run on an
 // uncommitted core.
-export async function buildPages({ repo = root, requireClean = true, env = process.env, home, places, leakCheck = runLeakCheck, withoutStudios = false } = {}) {
+export async function buildPages({ repo = root, requireClean = true, env = process.env, home, places, leakCheck = runLeakCheck, withoutStudios = false, author } = {}) {
   const git = (...args) => execFileSync("git", [...SAFE_GIT, "-C", repo, ...args], { encoding: "utf8" });
+  const AUTHOR = authorArgs(author ?? configuredAuthor(repo));
   if (requireClean) assertCleanCore();
   const core = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
     { version } = JSON.parse(await readFile(path.join(root, "package.json"), "utf8")),

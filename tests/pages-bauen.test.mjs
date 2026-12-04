@@ -26,7 +26,7 @@ git("add", "-A");
 git("commit", "-q", "-m", "Quelle");
 await writeFile(path.join(repo, "offen.txt"), "nicht committet\n");
 let leakChecks = 0;
-const options = { repo, requireClean: false, env: { INKFORM_STUDIOS: studios }, home, leakCheck: () => leakChecks++ };
+const options = { repo, requireClean: false, env: { INKFORM_STUDIOS: studios }, home, leakCheck: () => leakChecks++, author: { name: "Test Autor", email: "autor@example.invalid" } };
 const mainState = () => [git("rev-parse", "HEAD"), git("branch", "--show-current"), git("status", "--porcelain", "--untracked-files=all")];
 
 test("first run: branch gh-pages without history, exactly the checked app files and .nojekyll, main untouched", async () => {
@@ -43,7 +43,7 @@ test("first run: branch gh-pages without history, exactly the checked app files 
     assert.ok(Buffer.from(built.get(from)).equals(execFileSync("git", ["-C", repo, "show", `${BRANCH}:${to}`], { maxBuffer: 1 << 28 })), to);
   assert.equal(git("rev-list", "--count", BRANCH), "1");
   assert.throws(() => git("merge-base", "main", BRANCH), "no common history with main");
-  assert.equal(git("log", "-1", "--format=%an <%ae>", BRANCH), "Sven <sven@inkform.invalid>");
+  assert.equal(git("log", "-1", "--format=%an <%ae>", BRANCH), "Test Autor <autor@example.invalid>");
   const core = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   assert.match(git("log", "-1", "--format=%s", BRANCH), new RegExp(`^Inkform blanko \\d+\\.\\d+\\.\\d+ \\(Kern ${core}\\)$`));
   assert.equal(git("worktree", "list").split("\n").length, 1, "temporary worktree removed");
