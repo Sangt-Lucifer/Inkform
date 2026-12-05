@@ -155,7 +155,8 @@ export async function collectPrivate({ env = process.env, home = homedir(), with
         }
   }
   const blanko = JSON.parse(await readFile(path.join(resolveProfileDir("blanko"), "profile.json"), "utf8"));
-  const neutral = new Set(Object.values(blanko.text).flatMap((v) => v.split(" · ")).map((v) => v.trim().toLowerCase()));
+  // "Inkform" is the app's former name: it stays in technical names (cache, licence file) and never names a studio.
+  const neutral = new Set([...Object.values(blanko.text).flatMap((v) => v.split(" · ")).map((v) => v.trim().toLowerCase()), "inkform"]);
   const profiles = [];
   for (const dir of [resolveProfileDir("beispiel"), ...studios.sort()]) {
     const profile = JSON.parse(await readFile(path.join(dir, "profile.json"), "utf8")),
