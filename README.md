@@ -65,8 +65,9 @@ Inkform is a tattoo consent form with signature, PDF filing and an income list f
 
 **Languages**
 
-- The admin area follows the language chosen under “iPad & Settings” → “Language of this Device”. This applies to this iPad only and is not part of the backup.
-- The customer form starts in the studio language. Under “Studio & Contact” → “Languages and Currency”, tick further **Languages for Customers**; a language selector then appears on the form.
+- The admin area follows the language chosen under “Languages” → “Language of this Device”. This applies to this iPad only and is not part of the backup.
+- The customer form starts in the studio language. Under “Languages” → “Languages and Currency”, tick further **Languages for Customers**; a language selector then appears on the form.
+- More languages can be installed under “Languages” → “Ready-Made Language Packs”.
 - English form texts are included as a **draft, not legally reviewed**, also after updating an existing installation. They are not offered to customers until you tick English. Have them reviewed first, then tick “Legally reviewed” next to the language.
 - To edit the English texts, use the “Deutsch | English” switch under “Texts” (Welcome & Signature, Health Questions, Consent Texts, Privacy). The German text is shown below each field as a reference.
 - If you change a German text, its English version is kept but marked, and English is not offered until you have checked it: the admin area shows “English: check 2 texts”, jumps to each one and shows the old and the new German text. Edit the English text or tap “Translation fits”. A new health question or declaration needs its English text before English is offered again.

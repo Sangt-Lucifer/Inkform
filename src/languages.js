@@ -238,9 +238,9 @@ export function withDefaultTranslations(settings, defaults) {
   return { ...settings, translations };
 }
 
-// The texts the "legal texts reviewed" mark vouches for: declarations, photo texts and the privacy
-// notice (with the studio parts it fills in), in every language.
-const LEGAL_APP = ["photoText", "photoDeniedText", "privacyTemplate"];
+// The texts the "legal texts reviewed" mark vouches for: declarations, photo texts, the sentence
+// above the signature and the privacy notice (with the studio parts it fills in), in every language.
+const LEGAL_APP = ["photoText", "photoDeniedText", "signatureText", "privacyTemplate"];
 // Returns a comparable snapshot; key order and extra fields do not matter.
 export function legalTexts(settings) {
   const pick = (part) => [

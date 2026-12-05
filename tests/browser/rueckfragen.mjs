@@ -90,6 +90,58 @@ await screenshot("rueckfrage-dunkel");
 await answer(true);
 await until(`!incomeRecords().some(r=>r.id==='q1')`);
 check("Bestätigt: Eintrag entfernt", !(await open()));
+// Removing an own question asks first ---------------------------------------------------------
+await ev(`openAdminAuthorized('medical')`);
+await until(`!!document.querySelector('[data-add-kind="medical"]')`);
+const questions = () => ev(`adminDraft.medical.length`);
+const before = await questions();
+await ev(`document.querySelector('[data-add-kind="medical"]').click()`);
+await until(`adminDraft.medical.length===${before + 1}`);
+const removeQuestion = () => ev(`document.querySelector('[data-remove-kind="medical"]').click()`);
+await removeQuestion();
+await until(`document.getElementById('confirm-dialog').open`);
+check(
+  "Eigene Frage entfernen: Fenster nennt die Frage, roter Knopf „Entfernen“",
+  await ev(`document.getElementById('confirm-title').textContent.includes(t('editor.newMedicalTitle'))&&document.getElementById('confirm-text').textContent===t('ask.item.copy')&&document.getElementById('confirm-ok').textContent===t('editor.remove')&&document.getElementById('confirm-ok').classList.contains('danger')`),
+);
+await answer(false);
+check("Abbrechen: eigene Frage bleibt", !(await open()) && (await questions()) === before + 1);
+await removeQuestion();
+await answer(true);
+await until(`adminDraft.medical.length===${before}`);
+check("Bestätigt: eigene Frage entfernt", !(await open()));
+
+// A very large full backup asks first ---------------------------------------------------------
+await ev(`openAdminAuthorized('backup')`);
+await until(`!!document.querySelector('[data-backup-start] button')`);
+await ev(`exportFeature.copyBytes=async()=>200*1024*1024;document.querySelector('[data-backup-start] button').click()`);
+await until(`document.getElementById('confirm-dialog').open`);
+check(
+  "Große Gesamtsicherung: Fenster nennt die Größe, Knopf nicht rot",
+  await ev(`document.getElementById('confirm-title').textContent===t('ask.backupLarge.title')&&document.getElementById('confirm-text').textContent.includes('200')&&!document.getElementById('confirm-ok').classList.contains('danger')`),
+);
+await answer(false);
+await until(`!document.querySelector('[data-backup-start] button').disabled`);
+check("Abbrechen: keine Sicherung vorbereitet", await ev(`preparedBackup===null&&document.querySelector('[data-backup-ready]').hidden`));
+
+// A second tap while the share sheet opens starts no second save ------------------------------
+check(
+  "Doppeltipp auf „In Dateien sichern“: nur ein Speichern",
+  await ev(`(()=>{let n=0;saveFile=()=>{n++;return new Promise(()=>{})};preparedBackup=new File(['{}'],'test.json');saveBackup();saveBackup();return n===1&&backupSaving})()`),
+);
+
+// A damaged income entry: the others are shown, changing is locked ----------------------------
+await ev(`localStorage.setItem(INCOME_KEY,JSON.stringify({schemaVersion:1,records:[{id:'ok1',date:'2026-10-03',artist:'Alex',customer:'Gute Probe',totalCents:15000,depositCents:null,source:'',updatedAt:new Date().toISOString()},{id:'bad1',date:'kaputt',totalCents:'x'}]}));incomeFeature.refresh();openAdminAuthorized('income')`);
+await until(`!!document.querySelector('#admin-main .ad-error:not(#admin-error)')`);
+check(
+  "Kaputter Einnahmen-Eintrag: Warnung nennt die Anzahl, lesbarer Eintrag bleibt sichtbar",
+  await ev(`document.querySelector('#admin-main .ad-error:not(#admin-error)').textContent===t('income.damaged',{anzahl:1})&&document.getElementById('admin-main').textContent.includes('Gute Probe')`),
+);
+check(
+  "Kaputter Einnahmen-Eintrag: Ändern, Ausgeben und Entfernen gesperrt",
+  await ev(`[...document.querySelectorAll('#admin-main [data-income-remove],#admin-main [data-income-edit]')].length>0&&[...document.querySelectorAll('#admin-main [data-income-remove],#admin-main [data-income-edit]')].every(b=>b.disabled)`),
+);
+await screenshot("einnahmen-beschaedigt");
 check("Keine Browser-Rückfragen mehr im Code", await ev(`!/window\\.confirm\\(/.test([...document.scripts].map(s=>s.textContent).join(''))`));
 check("Keine JavaScript- oder CSP-Fehler", errors.length === 0, JSON.stringify(errors));
 process.exit(0);

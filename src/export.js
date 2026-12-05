@@ -552,6 +552,11 @@ export function createExportFeature({
     },
     // From the last sync; the overview reads it synchronously.
     unexportedMonths: (log) => unexportedMonths(records(), archived, log, today()),
+    // Size of the copies a full backup would hold.
+    async copyBytes() {
+      const ok = allowedIds();
+      return [...(await archive.sizes())].reduce((sum, [id, size]) => sum + (ok.has(id) ? size : 0), 0);
+    },
     async pdfs() {
       const out = [],
         ok = allowedIds();

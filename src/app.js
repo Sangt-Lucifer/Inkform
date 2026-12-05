@@ -2892,6 +2892,7 @@ function restorePanel() {
     <p class="setup-error" id="restore-error" role="alert" hidden></p>`,
   );
 }
+const BACKUP_WARN_BYTES = 150 * 1024 * 1024;
 async function createBackup() {
   const note = $("backup-note"),
     start = document.querySelector("[data-backup-start] button"),
@@ -2914,6 +2915,20 @@ async function createBackup() {
   $("backup-flow").scrollIntoView({ behavior: "instant", block: "nearest" });
   try {
     // PDFs first: entries and the list are read afterwards, so a copy deleted meanwhile is marked.
+    // The whole backup is built in memory; a very large one can fail on the iPad, so the owner is
+    // asked first. The question ends the tap, the share sheet then needs the second button.
+    const bytes = await exportFeature.copyBytes();
+    if (
+      bytes >= BACKUP_WARN_BYTES &&
+      (!(await askConfirm({
+        title: t("ask.backupLarge.title"),
+        text: t("ask.backupLarge.copy", { groesse: formatSize(bytes) }),
+        confirm: t("backup.create"),
+        danger: false,
+      })) ||
+        !adminAccess.isUnlocked())
+    )
+      return;
     const pdfs = await exportFeature.pdfs(),
       backup = createFullBackup({
         settings,
@@ -4919,10 +4934,19 @@ $("admin-app").addEventListener("click", (event) => {
   if (button.dataset.removeKind) {
     const key = button.dataset.removeKind,
       index = Number(button.dataset.removeIndex);
-    if (adminDraft[key][index]?.id.startsWith("custom")) {
-      adminDraft[key].splice(index, 1);
-      renderAdminSection();
-    }
+    const item = adminDraft[key][index];
+    if (item?.id.startsWith("custom"))
+      askConfirm({
+        title: t("ask.item.title", { titel: item.title?.trim() || t("editor.remove") }),
+        text: t("ask.item.copy"),
+        confirm: t("editor.remove"),
+      }).then((yes) => {
+        // Looked up again: the list may have changed while the question was open.
+        const at = adminDraft[key].indexOf(item);
+        if (!yes || at < 0 || !adminAccess.isUnlocked()) return;
+        adminDraft[key].splice(at, 1);
+        renderAdminSection();
+      });
   }
   switch (button.dataset.adminAction) {
     case "language-add":

@@ -1031,7 +1031,9 @@ canvas {
   margin: 8px 0 0;
 }
 .error-summary a {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   padding: 4px 0;
 }
 [aria-invalid="true"] {
@@ -1574,6 +1576,10 @@ noscript {
   flex: none;
   white-space: nowrap;
 }
+/* Same border as the fields: the pale line alone does not show a button as one. */
+#admin-app .theme-button {
+  border-color: var(--ad-control-border);
+}
 .ad-button {
   display: inline-flex;
   align-items: center;
@@ -1581,7 +1587,7 @@ noscript {
   gap: 8px;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--ad-line);
+  border: 1px solid var(--ad-control-border);
   border-radius: 7px;
   background: var(--ad-panel);
   color: var(--ad-text);
@@ -2099,7 +2105,7 @@ fieldset.ad-field > legend {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
 }
 #admin-app input[type="checkbox"] {
   accent-color: var(--ad-blue);
@@ -2463,9 +2469,15 @@ fieldset.ad-field > legend {
   .ad-top-actions .theme-button span {
     display: none;
   }
+  .ad-top-actions .theme-button {
+    min-width: 44px;
+  }
   .ad-savebar .ad-actions-row {
     gap: 7px;
   }
+}
+.ad-save-short {
+  display: none;
 }
 @media (max-width: 700px) {
   .ad-savebar .ad-actions-row {
@@ -2483,11 +2495,10 @@ fieldset.ad-field > legend {
     max-width: 125px;
   }
   .ad-save-label {
-    font-size: 0;
+    display: none;
   }
-  .ad-save-label:after {
-    content: "Speichern";
-    font-size: 13px;
+  .ad-save-short {
+    display: inline;
   }
   .top-actions [data-theme-toggle] span {
     display: none;
@@ -3115,6 +3126,7 @@ fieldset.ad-field > legend {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   font-weight: 500;
 }
 .income-check input {

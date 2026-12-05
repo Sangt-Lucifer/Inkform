@@ -495,7 +495,8 @@ export function createIncomeFeature({
       const locked = damaged ? " disabled" : "";
       const rows = selectIncome(all, filters),
         summary = summarizeIncome(rows),
-        inApp = copies();
+        // The copies are looked up through the strict list, which is not readable then.
+        inApp = damaged ? new Set() : copies();
       const artistNames = new Map();
       for (const row of all)
         if (!artistNames.has(normalizeArtist(row.artist)))

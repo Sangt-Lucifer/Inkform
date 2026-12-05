@@ -329,6 +329,7 @@ test("a changed legal text withdraws the reviewed mark unless it is set again", 
   assert.equal(keepLegalReview(saved, edit({ legal: [{ ...base.legal[0], text: "Geändert" }] }), false), false);
   assert.equal(keepLegalReview(saved, edit({ legal: [...base.legal, { id: "neu", title: "Neu", text: "T" }] }), false), false);
   assert.equal(keepLegalReview(saved, edit({ app: { ...base.app, privacyTemplate: "P2" } }), false), false);
+  assert.equal(keepLegalReview(saved, edit({ app: { ...base.app, signatureText: "Ich bestätige anders." } }), false), false);
   assert.equal(keepLegalReview(saved, edit({ studio: { ...base.studio, retention: "R2" } }), false), false);
   const translated = edit({});
   translated.translations.en.app.photoText = "Photo 2";
