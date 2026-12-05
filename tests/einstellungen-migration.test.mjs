@@ -10,6 +10,8 @@ import { DEFAULT_SETTINGS, SETTINGS_VERSION, migrateSettings } from "../src/defa
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf8"));
 const ids = (items) => items.map((item) => item.id);
+// Older files carry the former default brand INKFORM, which reading turns into the new one.
+const renamed = (settings) => ({ ...settings, app: { ...settings.app, brand: DEFAULT_SETTINGS.app.brand } });
 const validate = (value) => {
   const result = migrateSettings(value);
   if (result?.schemaVersion !== SETTINGS_VERSION || !result.studio || !result.app) throw Error("unsupported");
@@ -19,8 +21,17 @@ const validate = (value) => {
 test("today's settings: migration changes nothing and leaves its input alone", () => {
   const settings = fixture("einstellungen-v1.json"),
     before = structuredClone(settings);
-  assert.deepEqual(migrateSettings(settings), settings);
+  assert.deepEqual(migrateSettings(settings), renamed(settings));
   assert.deepEqual(settings, before);
+});
+
+test("the former default brand INKFORM becomes the new one, an own brand stays", () => {
+  const settings = fixture("einstellungen-v1.json");
+  assert.equal(settings.app.brand, "INKFORM");
+  assert.equal(migrateSettings(settings).app.brand, "NEEDLEPASS");
+  assert.equal(migrateSettings(settings).schemaVersion, settings.schemaVersion, "no new version");
+  const own = { ...settings, app: { ...settings.app, brand: "Inkform Studio" } };
+  assert.equal(migrateSettings(own).app.brand, "Inkform Studio");
 });
 
 test("missing fields get their defaults, missing default questions are added in their place", () => {
@@ -44,7 +55,7 @@ test("missing fields get their defaults, missing default questions are added in 
 test("settings in another language than the default texts get no default texts mixed in", () => {
   const gaps = { ...fixture("einstellungen-v1-luecken.json"), locale: { content: "en", studio: "en", customer: ["en"], currency: "EUR", note: {} } };
   const result = migrateSettings(gaps);
-  assert.deepEqual(result, gaps, "left to the validation, which rejects the missing questions");
+  assert.deepEqual(result, renamed(gaps), "only the brand; the rest is left to the validation, which rejects the missing questions");
 });
 
 test("unknown versions and non-settings come back unchanged, so the validation rejects them", () => {
@@ -68,8 +79,8 @@ test("migration steps run one after another from the file's version on", () => {
   assert.equal(migrateSettings({ ...settings, schemaVersion: 4 }, DEFAULT_SETTINGS, steps).schemaVersion, 4);
 });
 
-test("full backups of every older format version are read with their settings unchanged", () => {
-  const settings = fixture("einstellungen-v1.json");
+test("full backups of every older format version are read with their settings unchanged (but the brand)", () => {
+  const settings = renamed(fixture("einstellungen-v1.json"));
   for (const version of [1, 2, 3]) {
     const value = fixture(`gesamtsicherung-v${version}.json`);
     assert.equal(value.kind, BACKUP_KIND);
@@ -82,8 +93,8 @@ test("full backups of every older format version are read with their settings un
   }
 });
 
-test("studio settings of every format version and the older settings-only file are read unchanged", () => {
-  const settings = fixture("einstellungen-v1.json");
+test("studio settings of every format version and the older settings-only file are read unchanged (but the brand)", () => {
+  const settings = renamed(fixture("einstellungen-v1.json"));
   for (const version of [2, 3]) {
     const value = fixture(`studio-einstellungen-v${version}.json`);
     assert.equal(value.kind, STUDIO_KIND);

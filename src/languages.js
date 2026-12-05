@@ -410,6 +410,14 @@ function validatePackForm(form, fail) {
   }
   return clean;
 }
+// The app was called Inkform until 2026-12-05. Packs saved before keep the old name in their texts;
+// reading a pack puts in the new one (the Turkish ending follows the new last vowel).
+const FORMER_NAME = /\b(INKFORM|Inkform)\b(’u\b)?/g;
+function currentName(text) {
+  return typeof text !== "string"
+    ? text
+    : text.replace(FORMER_NAME, (_, name, ending) => (name === "INKFORM" ? "NEEDLEPASS" : "Needlepass") + (ending ? "’ı" : ""));
+}
 export function validatePack(code, value) {
   const fail = () => {
     throw Error(t("pack.invalid", { sprache: String(code).slice(0, 20) }));
@@ -431,7 +439,7 @@ export function validatePack(code, value) {
   const clean = {};
   for (const [key, own] of Object.entries(texts)) {
     if (!Object.hasOwn(base.texts, key) || packTextProblem(own, base.texts[key], categories)) fail();
-    clean[key] = typeof own === "string" ? own : { ...own };
+    clean[key] = typeof own === "string" ? currentName(own) : Object.fromEntries(Object.entries(own).map(([k, v]) => [k, currentName(v)]));
   }
   return {
     name: name.trim(),

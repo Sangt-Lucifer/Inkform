@@ -8,6 +8,8 @@ import { HELPERS, ORIGIN, connect } from "./lib.mjs";
 const raw = (name) => readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8");
 const today = raw("einstellungen-v1.json"),
   expected = JSON.parse(today);
+// The fixture carries the former default brand INKFORM; loading shows the new one.
+expected.app.brand = "NEEDLEPASS";
 const { cmd, ev, until, check, navigate, screenshot, errors } = await connect();
 await cmd("Emulation.setDeviceMetricsOverride", { width: 1024, height: 768, deviceScaleFactor: 1, mobile: false });
 const clean = await cmd("Page.addScriptToEvaluateOnNewDocument", {
@@ -47,6 +49,7 @@ await startWith(today);
 check("Heutiges Format: eigene Texte, Fragen, Sprachen und Übersetzungen unverändert geladen", await ownKept());
 check("Heutiges Format: Formular offen, zeigt die eigene Überschrift", (await open()) && (await ev(`document.getElementById('customer-app').textContent.includes(${JSON.stringify(expected.app.headline)})`)));
 check("Laden schreibt die gespeicherten Einstellungen nicht neu (Byte für Byte gleich)", (await stored()) === today);
+check("Früherer Standard INKFORM erscheint als NEEDLEPASS im Kundenkopf", (await ev(`document.getElementById('customer-brand').textContent`)) === "NEEDLEPASS");
 
 // Missing field and missing default question ----------------------------------------------------
 const gaps = raw("einstellungen-v1-luecken.json");

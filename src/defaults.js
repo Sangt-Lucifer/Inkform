@@ -194,6 +194,7 @@ if (!hasAllTexts(DEFAULT_SETTINGS, DEFAULT_SETTINGS.locale.studio)) {
 // yet get their defaults; everything the studio wrote stays as it is.
 export const SETTINGS_STEPS = [];
 export const SETTINGS_VERSION = SETTINGS_STEPS.length + 1;
+const FORMER_BRAND = "INKFORM";
 const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 function withDefaultItems(items, defaults) {
   if (!Array.isArray(items)) return items;
@@ -215,6 +216,9 @@ export function migrateSettings(value, defaults = DEFAULT_SETTINGS, steps = SETT
   let result = structuredClone(value);
   for (let version = result.schemaVersion; version < latest; version++) result = steps[version - 1](result, defaults);
   result.schemaVersion = latest;
+  // The app was called INKFORM until 2026-12-05; a brand still set to the old default gets the new
+  // one. No new version, so settings saved here stay readable for older copies of the app.
+  if (isRecord(result.app) && result.app.brand === FORMER_BRAND) result.app = { ...result.app, brand: defaults.app.brand };
   // Defaults only fill gaps in settings written in the language of the default texts.
   const content = isRecord(result.locale) && result.locale.content ? result.locale.content : defaults.locale.content;
   if (!isRecord(result.studio) || !isRecord(result.app) || content !== defaults.locale.content) return result;

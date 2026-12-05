@@ -44,6 +44,15 @@ test("a complete pack passes and comes back clean", () => {
   assert.equal(Object.keys(clean.texts).length, Object.keys(builtinLanguage("de").texts).length);
 });
 
+test("a pack saved under the former name Inkform gets the new name in its texts", () => {
+  const old = copy();
+  old.texts["meta.title"] = "INKFORM — Test";
+  old.texts["pdf.docCreator"] = "Inkform’u Inkform. inkform-app";
+  const clean = validatePack(PSEUDO, old);
+  assert.equal(clean.texts["meta.title"], "NEEDLEPASS — Test");
+  assert.equal(clean.texts["pdf.docCreator"], "Needlepass’ı Needlepass. inkform-app");
+});
+
 test("a pack that breaks a rule is refused as a whole", () => {
   const refuse = (code, change) => {
     const value = copy();
