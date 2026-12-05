@@ -1,11 +1,11 @@
-# INKFORM 1.2 – neutrale Vorlage
+# NEEDLEPASS 1.2 – neutrale Vorlage
 
-Stand: 7. November 2026. Grundlage ist der Funktionsstand von INKFORM 1.2.
+Stand: 7. November 2026. Grundlage ist der Funktionsstand von NEEDLEPASS 1.2.
 
 ## Anpassungen
 
 - Studioidentität, Anschrift, Kontakt und konkrete Datenschutzvorgaben entfernt. Die Studiofelder sind mit einem erfundenen Musterstudio vorbelegt (seit 10. November 2026) und müssen vor dem Einsatz durch echte Angaben ersetzt werden.
-- Neutrales INKFORM-Logo und allgemeine Formulierungen in Oberfläche, Einwilligungen und Anleitung.
+- Neutrales NEEDLEPASS-Logo und allgemeine Formulierungen in Oberfläche, Einwilligungen und Anleitung.
 - PIN-Schutz, Kundenmodus, PDF-Ablauf, Einnahmenverwaltung und Sicherungen aus der Vorlage übernommen.
 - Alle Bibliotheken und die überarbeitete PDF-Anleitung in der HTML-Ausgabe eingebettet. Keine Veröffentlichung vorgenommen.
 

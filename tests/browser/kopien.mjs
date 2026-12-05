@@ -51,7 +51,7 @@ await until(`adminAccess.isUnlocked() && !document.getElementById('admin-pin-dia
 await ev(`navigator.canShare=()=>true;navigator.share=async(d)=>{window.__shared=d.files[0]};document.querySelector('.ad-panel [data-admin-action="backup-create"]').click()`);
 await until(`!document.querySelector('[data-backup-ready]').hidden`);
 await ev(`document.querySelector('[data-admin-action="backup-save"]').click()`);
-await until(`!!window.__shared && /^\\d{8}_\\d{4}_Inkform_Sicherung\\.json$/.test(window.__shared.name)`);
+await until(`!!window.__shared && /^\\d{8}_\\d{4}_Needlepass_Sicherung\\.json$/.test(window.__shared.name)`);
 await ev(`window.__shared.text().then(t=>window.__backup=t)`);
 await until(`!!window.__backup && JSON.parse(window.__backup).pdfs.length===5`);
 
@@ -66,7 +66,7 @@ check("Klarer Hinweis: nur Kopien in der App, Dateien-App und USB-Sticks nie ber
 await set("export-month", "2026-03");
 await preview();
 await ev(`window.__shared=null;document.getElementById('export-save').click()`);
-await until(`window.__shared?.name==='Inkform_2026-03.zip' && !document.getElementById('export-offer').hidden`);
+await until(`window.__shared?.name==='Needlepass_2026-03.zip' && !document.getElementById('export-offer').hidden`);
 check("Nach dem ZIP-Export: Angebot „Die 3 PDFs dieses Zeitraums jetzt aus der App löschen?“", await ev(`document.getElementById('export-offer-text').textContent.startsWith('Die 3 PDFs dieses Zeitraums jetzt aus der App löschen?')`));
 await ev(`document.getElementById('export-offer-later').click()`);
 check("„Später löschen“: nichts gelöscht, Angebot weg", (await ev(`document.getElementById('export-offer').hidden`)) && (await copies()) === 5);
@@ -82,7 +82,7 @@ check(
   dialogText.includes("3 PDF-Kopien für 01.03.2026 bis 31.03.2026") &&
     dialogText.includes("für immer weg und lassen sich nicht wiederherstellen") &&
     dialogText.includes("Prüfe deshalb vorher die ZIP-Datei") &&
-    dialogText.includes("„Inkform_2026-03.zip“") &&
+    dialogText.includes("„Needlepass_2026-03.zip“") &&
     dialogText.includes("Es müssen genau 3 sein") &&
     dialogText.includes("stichprobenartig") &&
     (await ev(`document.getElementById('copy-delete-never').hidden`)),

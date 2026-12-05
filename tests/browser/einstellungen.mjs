@@ -100,7 +100,7 @@ await writeFile(`${OUT}/${name}`, json);
 const file = JSON.parse(json);
 check(
   "Export: Einstellungen, Farbschema, Logo, Fristen und Erinnerungsabstand",
-  /^Inkform_Studio-Einstellungen_\d{4}-\d{2}-\d{2}\.json$/.test(name) &&
+  /^Needlepass_Studio-Einstellungen_\d{4}-\d{2}-\d{2}\.json$/.test(name) &&
     file.kind === "inkform-studio-einstellungen" &&
     file.schemaVersion === 4 &&
     JSON.stringify(file.languages) === "{}" &&

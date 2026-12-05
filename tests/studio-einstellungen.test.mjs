@@ -74,7 +74,7 @@ test("wrong files are refused with a hint where they belong", () => {
   assert.throws(() => readFullBackup(asJson(createStudioSettings(studio)), (s) => s), /Studio-Einstellungen, keine Gesamtsicherung/);
   assert.throws(() => read({ ...asJson(createStudioSettings(studio)), schemaVersion: 5 }), /neueren App-Version/);
   assert.throws(() => read({ ...asJson(createStudioSettings(studio)), schemaVersion: 1 }), /neueren App-Version/);
-  assert.throws(() => read({ kind: "etwas" }), /keine INKFORM-Studio-Einstellungen/);
+  assert.throws(() => read({ kind: "etwas" }), /keine NEEDLEPASS-Studio-Einstellungen/);
   assert.throws(() => read({ ...asJson(createStudioSettings(studio)), logo: "AAAA" }), /ungültiges Logo/);
   assert.throws(() => read({ ...asJson(createStudioSettings(studio)), backupDays: 5 }), /Erinnerungsabstand/);
 });

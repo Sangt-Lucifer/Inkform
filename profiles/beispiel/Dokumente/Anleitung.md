@@ -1,19 +1,19 @@
 # 1. Start und erste Einrichtung
 
-INKFORM – neutrale Vorlage. Anleitung für die Studioverwaltung. Stand: 13. November 2026.
+NEEDLEPASS – neutrale Vorlage. Anleitung für die Studioverwaltung. Stand: 13. November 2026.
 
-Mit Inkform füllt der Kunde seine Tattoo-Einwilligung aus und unterschreibt auf dem Gerät. Das PDF entsteht lokal. Eine separate Einnahmenliste enthält nur Name, Termin, Artist und Preise. Gesundheitsangaben und Unterschriften landen nicht in dieser Liste.
+Mit Needlepass füllt der Kunde seine Tattoo-Einwilligung aus und unterschreibt auf dem Gerät. Das PDF entsteht lokal. Eine separate Einnahmenliste enthält nur Name, Termin, Artist und Preise. Gesundheitsangaben und Unterschriften landen nicht in dieser Liste.
 
 ## Jetzt auf dem Mac testen
 
-- Im Ordner Inkform nach npm run build die Datei build/beispiel/index.html per Doppelklick im Browser öffnen. Alle Bibliotheken und das Logo sind enthalten; Internet ist nicht erforderlich.
+- Im Ordner Needlepass nach npm run build die Datei build/beispiel/index.html per Doppelklick im Browser öffnen. Alle Bibliotheken und das Logo sind enthalten; Internet ist nicht erforderlich.
 - Beim ersten Start als Inhaber eine eigene PIN mit 6 bis 12 Ziffern (nur Zahlen 0–9) eingeben und wiederholen. Andere Zeichen nimmt das Feld nicht an; eine zu kurze oder zu lange PIN meldet die App. Die PIN sicher verwahren und nicht an Kunden weitergeben.
 - Es öffnet sich die Admin-Konsole. Zuerst Studio & Kontakt und Datenschutz prüfen. Eigene Änderungen mit Änderungen speichern übernehmen.
 - Über Zum Formular den Kundenmodus öffnen. Dadurch wird der gesamte Admin-Bereich wieder gesperrt. Zum erneuten Öffnen der Admin-Konsole ist die PIN nötig.
 
 ## Für den täglichen Einsatz vorbereiten
 
-- Einen lokalen Ordner INKFORM / Einwilligungen anlegen und unter iPad & Einstellungen eine Test-PDF speichern. Die tatsächlich gespeicherte Datei anschließend öffnen.
+- Einen lokalen Ordner NEEDLEPASS / Einwilligungen anlegen und unter iPad & Einstellungen eine Test-PDF speichern. Die tatsächlich gespeicherte Datei anschließend öffnen.
 - Alle Erklärungen, Pflegehinweise und tatsächlichen Studioabläufe vor dem Kundeneinsatz abstimmen. Ein Formular ersetzt kein persönliches Aufklärungsgespräch.
 - Bei einer bereits früher verwendeten Version zuerst eine Gesamtsicherung erstellen (Sichern & Wiederherstellen). Alte gespeicherte Texte werden nicht automatisch überschrieben; unter iPad & Einstellungen die aktuelle Standardvorlage vergleichen und bei Bedarf übernehmen.
 
@@ -29,7 +29,7 @@ Für den gewünschten Start über ein Symbol muss die vorbereitete Ausgabe dist/
 - Beim ersten Start die Inhaber-PIN festlegen und die Studioangaben prüfen.
 - Im Admin den Button Zum Home-Bildschirm wählen. Er zeigt die Anleitung; iPadOS verlangt die Bestätigung selbst.
 - In Safari Teilen, gegebenenfalls Mehr, dann Zum Home-Bildschirm wählen. Als Web-App öffnen aktiviert lassen, falls die Auswahl erscheint, und Hinzufügen bestätigen.
-- Inkform über das INKFORM-Symbol starten. Falls dieser Start eine getrennte Browserablage verwendet, PIN und Einstellungen auch dort einrichten. Vorhandene Daten lassen sich mit der Gesamtsicherung übernehmen.
+- Needlepass über das NEEDLEPASS-Symbol starten. Falls dieser Start eine getrennte Browserablage verwendet, PIN und Einstellungen auch dort einrichten. Vorhandene Daten lassen sich mit der Gesamtsicherung übernehmen.
 - Unter iPad & Einstellungen auf Offline bereit warten. Danach Flugmodus einschalten, App neu starten und ein vollständiges Testformular einschließlich Unterschrift und PDF prüfen.
 
 ## Was lokal bleibt

@@ -10,9 +10,9 @@
   ],
   "logo": "logo.png",
   "guide": {
-    "header": "INKFORM",
+    "header": "NEEDLEPASS",
     "date": "13.11.2026",
-    "author": "INKFORM"
+    "author": "NEEDLEPASS"
   },
   "text": {
     "accessText": "Beispieltext, vor dem Einsatz vom Studio anzupassen: Zugriff auf das Einwilligungs-PDF und die darin enthaltenen Gesundheitsdaten hat ausschließlich der Inhaber Max Mustermann. Ablage und Sicherung erfolgen lokal; es gibt keine automatische Cloud-Synchronisierung oder Übermittlung durch diese App. Eine etwa gesetzlich erforderliche Offenlegung bleibt vorbehalten. Die gesondert gewählte Veröffentlichung von Tattoo-Fotos umfasst nicht die Weitergabe dieses Formulars, der Gesundheitsdaten oder der Unterschrift.",
@@ -22,10 +22,10 @@
     "eyebrowPrefix": "Musterstudio · ",
     "filesFolder": "Musterstudio",
     "healthStudio": "das Musterstudio (Beispiel), Inhaber Max Mustermann,",
-    "homeIconName": "INKFORM",
+    "homeIconName": "NEEDLEPASS",
     "legalReviewNote": "Diese neutralen Textvorlagen sind vor dem Einsatz an das konkrete Studio anzupassen und rechtlich zu prüfen",
     "locationPlaceholder": "Musterstadt",
-    "logoAlt": "INKFORM",
+    "logoAlt": "NEEDLEPASS",
     "metaName": "Musterstudio (Beispiel)",
     "photoChannels": "auf www.musterstudio.example sowie auf dem eigenen Instagram-Profil @musterstudio.example",
     "photoStudio": "dem Musterstudio (Beispiel)",
@@ -38,7 +38,7 @@
     "studioName": "Musterstudio (Beispiel) · Max Mustermann",
     "titlePrefix": "Musterstudio · ",
     "welcomeStudio": "im Musterstudio",
-    "wordmarkLabel": "Musterstudio · Inkform"
+    "wordmarkLabel": "Musterstudio · Needlepass"
   },
   "translations": {
     "en": {

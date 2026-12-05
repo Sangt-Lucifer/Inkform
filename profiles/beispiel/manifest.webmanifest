@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "INKFORM · Tattoo-Einwilligung",
-  "short_name": "INKFORM",
+  "name": "NEEDLEPASS · Tattoo-Einwilligung",
+  "short_name": "NEEDLEPASS",
   "description": "Tattoo-Einwilligung mit Unterschrift und PDF-Ablage in Dateien.",
   "lang": "de",
   "start_url": "./",

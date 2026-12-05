@@ -4044,7 +4044,7 @@ function renderAdminSection() {
           /* HTML */ `<div class="ad-fields">
             ${adminField("app.brand", t("content.brand"), {
               max: 24,
-              placeholder: "INKFORM",
+              placeholder: "NEEDLEPASS",
             })}${adminField("app.formVersion", t("content.formVersion"), {
               max: 50,
               help: th("content.formVersionHelp"),

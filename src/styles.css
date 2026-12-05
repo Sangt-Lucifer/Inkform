@@ -2633,6 +2633,10 @@ fieldset.ad-field > legend {
   padding: 0 4px;
   font-size: 21px;
 }
+.ad-brand strong {
+  min-width: 0;
+  font-size: 18px;
+}
 .ad-brand .studio-logo {
   width: 48px;
   height: 48px;

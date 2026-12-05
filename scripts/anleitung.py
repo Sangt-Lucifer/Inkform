@@ -51,5 +51,5 @@ while i<len(lines):
   story.extend([t,Spacer(1,8)]);continue
  if line.startswith('- '):story.append(Paragraph('• '+inline(line[2:]),styles['bullet']));i+=1;continue
  story.append(Paragraph(inline(line),styles['body']));i+=1
-SimpleDocTemplate(str(output),pagesize=(595.28,841.89),leftMargin=44,rightMargin=44,topMargin=69,bottomMargin=58,title='Inkform - iPad und Admin-Anleitung',author=guide['author'],subject='Lokale Einrichtung, PIN, Kundenformular, Einnahmen und Sicherungen').build(story,onFirstPage=footer,onLaterPages=footer)
+SimpleDocTemplate(str(output),pagesize=(595.28,841.89),leftMargin=44,rightMargin=44,topMargin=69,bottomMargin=58,title='Needlepass - iPad und Admin-Anleitung',author=guide['author'],subject='Lokale Einrichtung, PIN, Kundenformular, Einnahmen und Sicherungen').build(story,onFirstPage=footer,onLaterPages=footer)
 print(output)

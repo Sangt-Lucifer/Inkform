@@ -88,7 +88,7 @@ await ev(`window.__saved=null;saveFile=(f)=>{window.__saved=f;return Promise.res
 await until(`!!window.__saved`);
 check(
   "„Unlesbare Einstellungen als Datei sichern“: Datei mit den gespeicherten Daten, Byte für Byte",
-  await ev(`window.__saved.text().then(s=>/^\\d{8}_\\d{4}_Inkform_Einstellungen_unlesbar\\.json$/.test(window.__saved.name)&&s===localStorage.getItem(SETTINGS_KEY))`),
+  await ev(`window.__saved.text().then(s=>/^\\d{8}_\\d{4}_Needlepass_Einstellungen_unlesbar\\.json$/.test(window.__saved.name)&&s===localStorage.getItem(SETTINGS_KEY))`),
 );
 await ev(`document.querySelector('.ad-broken-notice [data-admin-page="backup"]').click()`);
 check("Knopf führt zu „Sichern & Wiederherstellen“", await ev(`adminPage==='backup'`));

@@ -106,7 +106,7 @@ await preview();
 await ev(`navigator.canShare=()=>true;navigator.share=async(d)=>{window.__shared=d.files[0]};document.getElementById('export-save').click()`);
 await until(`!!window.__shared`);
 const name = await ev(`window.__shared.name`);
-check("ZIP-Name Inkform_2026-03.zip, Typ application/zip", name === "Inkform_2026-03.zip" && (await ev(`window.__shared.type`)) === "application/zip");
+check("ZIP-Name Needlepass_2026-03.zip, Typ application/zip", name === "Needlepass_2026-03.zip" && (await ev(`window.__shared.type`)) === "application/zip");
 const zip = Buffer.from(await ev(`blobBase64(window.__shared)`), "base64");
 const dir = `${OUT}/export`;
 await mkdir(dir, { recursive: true });
@@ -134,8 +134,8 @@ const report = pdfText(read("Einnahmen/Einnahmen_2026-03.pdf"));
 check("Einnahmenübersicht: Zeitraum März, ohne April und ohne entfernten Eintrag", report.includes("01.03.2026 bis 31.03.2026") && report.includes("Ayşe Yıldız | PDF fehlt") && !report.includes("Ćwik") && !report.includes("Lena Weg"));
 check(
   "Status nach dem Teilen-Dialog sichtbar in der Verwaltung, nicht im Kunden-Footer",
-  (await ev(`(()=>{const s=document.querySelector('#admin-app #export-zip-status');return !!s&&s.offsetParent!==null&&s.textContent})()`)).includes("Inkform_2026-03.zip") &&
-    !(await ev(`document.getElementById('export-status').textContent`)).includes("Inkform_2026-03.zip"),
+  (await ev(`(()=>{const s=document.querySelector('#admin-app #export-zip-status');return !!s&&s.offsetParent!==null&&s.textContent})()`)).includes("Needlepass_2026-03.zip") &&
+    !(await ev(`document.getElementById('export-status').textContent`)).includes("Needlepass_2026-03.zip"),
 );
 check("Protokoll nennt die Einwilligungen, deren PDF im ZIP war", await ev(`(()=>{const e=readExportLog(localStorage).at(-1);return e.ids.length===4&&e.ids.every(id=>incomeRecords().find(r=>r.id===id).date.startsWith('2026-03'))})()`));
 const months = () => ev(`exportFeature.unexportedMonths(readExportLog(localStorage)).join()`);

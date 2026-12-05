@@ -65,7 +65,7 @@ await ev(`navigator.canShare=()=>true;navigator.share=async(d)=>{window.__shared
 await ev(`(()=>{const el=document.getElementById('export-month');el.value='2026-03';el.dispatchEvent(new Event('change',{bubbles:true}))})()`);
 await until(`!document.getElementById('export-save').disabled`);
 await ev(`document.getElementById('export-save').click()`);
-await until(`window.__shared?.name==='Inkform_2026-03.zip'`);
+await until(`window.__shared?.name==='Needlepass_2026-03.zip'`);
 await ev(`openAdminAuthorized('overview')`);
 text = await reminder();
 check("Nach dem März-Export erinnert die Übersicht nur noch an Februar", text.includes("Noch nicht als ZIP exportiert: Februar 2026.") && !text.includes("März"));
@@ -136,7 +136,7 @@ const topBefore = await panelTop();
 await cmd("Runtime.evaluate", { expression: `document.querySelector('.ad-panel [data-admin-action="backup-create"]').click()`, userGesture: true });
 await until(`!!window.__shared`);
 // "Without a jump": the panel moves at most a fifth of the screen (it is only scrolled fully into view).
-check("Ein Tipp genügt, wenn die Sicherung schnell bereit ist: Teilen öffnet sofort, ohne Sprung", (await ev(`[window.__shared,window.__firstShared].every(f=>/^\\d{8}_\\d{4}_Inkform_Sicherung\\.json$/.test(f.name))`)) && Math.abs((await panelTop()) - topBefore) < (await ev(`innerHeight`)) / 5);
+check("Ein Tipp genügt, wenn die Sicherung schnell bereit ist: Teilen öffnet sofort, ohne Sprung", (await ev(`[window.__shared,window.__firstShared].every(f=>/^\\d{8}_\\d{4}_Needlepass_Sicherung\\.json$/.test(f.name))`)) && Math.abs((await panelTop()) - topBefore) < (await ev(`innerHeight`)) / 5);
 check("Sicherung: nur die Datei ans Teilen-Menü, kein Titel (keine zusätzliche Textdatei)", (await ev(`window.__shareKeys`)) === "files");
 await ev(`window.__shared=window.__firstShared`);
 const name = await ev(`window.__shared.name`);
@@ -148,8 +148,8 @@ const stampOf = (iso) => {
   return `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}`;
 };
 check(
-  "Dateiname Datum_Uhrzeit_Inkform_Sicherung; Sicherung enthält Einstellungen, Farbschema, Fristen, Einnahmen, Export-Protokoll, Abstand und beide PDFs",
-  /^\d{8}_\d{4}_Inkform_Sicherung\.json$/.test(name) &&
+  "Dateiname Datum_Uhrzeit_Needlepass_Sicherung; Sicherung enthält Einstellungen, Farbschema, Fristen, Einnahmen, Export-Protokoll, Abstand und beide PDFs",
+  /^\d{8}_\d{4}_Needlepass_Sicherung\.json$/.test(name) &&
     name.slice(0, 13) === stampOf(backup.createdAt) &&
     backup.settings.studio.location === "Sicherungsort" &&
     backup.theme === "light" &&
@@ -213,7 +213,7 @@ await restore(`window.__backupText.replace(/"id":"[^"]+","pdf"/,'"id":"fremd","p
 await until(`!document.getElementById('toast').hidden&&document.getElementById('toast').textContent.includes('Wiederherstellen nicht möglich')`);
 check("Beschädigte Sicherung wird abgelehnt, nichts geändert", (await ev(`document.getElementById('toast').textContent.includes('ohne passenden Einnahmeneintrag')`)) && (await unchanged()) && (await archived()) === 1);
 await restore(`'{"kind":"etwas"}'`);
-await until(`document.getElementById('toast').textContent.includes('weder eine INKFORM-Gesamtsicherung noch')`);
+await until(`document.getElementById('toast').textContent.includes('weder eine NEEDLEPASS-Gesamtsicherung noch')`);
 check("Fremde JSON-Datei wird abgelehnt", await unchanged());
 
 // A restore that fails after the logo was written puts the device's own logo back.

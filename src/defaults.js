@@ -142,7 +142,7 @@ export const DEFAULT_SETTINGS = {
   savedAt: null,
   studio: { ...STUDIO_DEFAULTS },
   app: {
-    brand: "INKFORM",
+    brand: "NEEDLEPASS",
     formVersion: "1.2 / 2026-11-06",
     documentTitle: "Einwilligung zur Tätowierung",
     eyebrow: "%%eyebrowPrefix%%Kundenformular",

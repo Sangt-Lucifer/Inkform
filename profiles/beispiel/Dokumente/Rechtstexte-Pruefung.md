@@ -1,4 +1,4 @@
-# Vorprüfung der Inkform-Texte · 6. November 2026
+# Vorprüfung der Needlepass-Texte · 6. November 2026
 
 Dies ist eine dokumentierte fachliche Vorprüfung, keine anwaltliche Freigabe. Die endgültige Eignung hängt vom tatsächlichen Studioablauf und den eingesetzten Veröffentlichungswegen ab.
 

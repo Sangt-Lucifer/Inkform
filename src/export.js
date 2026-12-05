@@ -249,7 +249,7 @@ export function createExportFeature({
       files.push({ name: `${base}.csv`, data: new TextEncoder().encode(incomeCsv(plan.income)) });
     }
     return {
-      name: `Inkform_${period.label}.zip`,
+      name: `Needlepass_${period.label}.zip`,
       period,
       type: state.type,
       files,

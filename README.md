@@ -1,17 +1,19 @@
-# Inkform
+# Needlepass
 
-Tattoo-Einwilligung mit Unterschrift, PDF-Ablage und Einnahmenliste für das iPad. Inkform läuft vollständig auf dem Gerät: keine Anmeldung, kein Server, keine Cloud, keine Bibliotheken oder Schriften aus dem Netz. Kundendaten verlassen das iPad nur, wenn du selbst eine Datei teilst oder sicherst.
+Tattoo-Einwilligung mit Unterschrift, PDF-Ablage und Einnahmenliste für das iPad. Needlepass läuft vollständig auf dem Gerät: keine Anmeldung, kein Server, keine Cloud, keine Bibliotheken oder Schriften aus dem Netz. Kundendaten verlassen das iPad nur, wenn du selbst eine Datei teilst oder sicherst.
 
-Dieses Repository enthält den Quellcode der neutralen App, ohne Studio und ohne Daten. Die fertige App liegt im Zweig `gh-pages` und wird über GitHub Pages ausgeliefert, unter [https://sangt-lucifer.github.io/Inkform/](https://sangt-lucifer.github.io/Inkform/). Diese Adresse bleibt für immer dieselbe, denn die Daten auf dem iPad gehören zu ihr: Konto und Repository werden nicht umbenannt, und neben Inkform läuft in diesem Konto kein anderes Pages-Projekt (alle teilen sich `sangt-lucifer.github.io` und damit den Speicher).
+Die App hieß früher „Inkform“. Adresse, Repository und interne Speichernamen behalten den alten Namen, damit die Daten auf dem iPad erhalten bleiben.
+
+Dieses Repository enthält den Quellcode der neutralen App, ohne Studio und ohne Daten. Die fertige App liegt im Zweig `gh-pages` und wird über GitHub Pages ausgeliefert, unter [https://sangt-lucifer.github.io/Inkform/](https://sangt-lucifer.github.io/Inkform/). Diese Adresse bleibt für immer dieselbe, denn die Daten auf dem iPad gehören zu ihr: Konto und Repository werden nicht umbenannt, und neben Needlepass läuft in diesem Konto kein anderes Pages-Projekt (alle teilen sich `sangt-lucifer.github.io` und damit den Speicher).
 
 Ein Studio entsteht nur auf dem iPad: über den Einrichtungsassistenten oder aus einer Gesamtsicherung bzw. Studio-Einstellungen-Datei. Im Repository liegen nie Studio- oder Kundendaten.
 
 ## Einrichten
 
-1. Die Adresse der App ([https://sangt-lucifer.github.io/Inkform/](https://sangt-lucifer.github.io/Inkform/)) einmal in **Safari** öffnen, mit Internetverbindung. Es erscheint „INKFORM auf den Home-Bildschirm“.
+1. Die Adresse der App ([https://sangt-lucifer.github.io/Inkform/](https://sangt-lucifer.github.io/Inkform/)) einmal in **Safari** öffnen, mit Internetverbindung. Es erscheint „NEEDLEPASS auf den Home-Bildschirm“.
 2. **Symbol wählen:** deine Studio-Einstellungen-Datei, falls du schon eine hast, oder ein Bild. Hier nur die Studio-Einstellungen, nicht die Gesamtsicherung mit Kundendaten. Im Safari-Tab wird nichts gespeichert.
 3. Teilen → **Zum Home-Bildschirm**. Den Namen unter dem Symbol kannst du dort ändern, zum Beispiel in den Studionamen. „Als Web-App öffnen“ aktiviert lassen, Hinzufügen.
-4. Inkform über das neue Symbol starten, beim ersten Mal mit Internet. Safari-Tab und Home-Bildschirm-App haben **getrennte Speicher**; ab jetzt nur noch das Symbol benutzen.
+4. Needlepass über das neue Symbol starten, beim ersten Mal mit Internet. Safari-Tab und Home-Bildschirm-App haben **getrennte Speicher**; ab jetzt nur noch das Symbol benutzen.
 5. Eine **PIN** festlegen: 6 bis 12 Ziffern. Sie steht in keiner Datei, es gibt keinen Online-Reset. Ändern lässt sie sich unter „iPad & Einstellungen“.
 6. Einen der zwei Wege wählen:
    - **Neu einrichten:** Studio, Datenschutzkontakt, Anschrift und Ort der Unterschrift eintragen, optional Fristen, Logo und App-Symbol.
@@ -24,7 +26,7 @@ Zum Ausprobieren gibt es in der Übersicht „Beispieldaten laden“ (erfundene 
 
 ## Offline nutzen
 
-Nach dem ersten Start mit Internet läuft Inkform auch im Flugmodus. Zum Prüfen: Flugmodus an, App vom Home-Bildschirm öffnen, eine Test-Einwilligung ausfüllen.
+Nach dem ersten Start mit Internet läuft Needlepass auch im Flugmodus. Zum Prüfen: Flugmodus an, App vom Home-Bildschirm öffnen, eine Test-Einwilligung ausfüllen.
 
 ## Daten und Sicherung
 
@@ -36,7 +38,7 @@ Alles liegt im Speicher dieser App auf diesem iPad: Einstellungen, PIN, Einnahme
 - **Studio-Einstellungen** (Sichern & Wiederherstellen, „Nur Studio-Einstellungen weitergeben“): eine Datei nur mit deinen Anpassungen (Studioangaben, Logo, App-Symbol, Texte, Fragen, Sprachen, Farbschema, Fristen), ohne Kundendaten. Damit richtest du ein zweites iPad ein oder gibst die Einrichtung weiter. Eingespielt wird sie über „Aus Datei wiederherstellen“; die App zeigt, was ersetzt wird, Einnahmen, PDFs und PIN bleiben unberührt.
 - **Erinnerung:** Die Übersicht zeigt den Stand und erinnert, wenn die letzte Gesamtsicherung älter als der eingestellte Abstand ist.
 - **Zurücksetzen:** unter „Aufbewahren & Löschen“ löscht „App auf diesem iPad zurücksetzen“ alle Daten dieser App, auch die PIN (vorher Gesamtsicherung erstellen).
-- **Wiederherstellen:** prüft die Datei, fragt nach und ersetzt dann alle Daten außer der PIN. So zieht Inkform auch auf ein neues Gerät oder eine neue Adresse um.
+- **Wiederherstellen:** prüft die Datei, fragt nach und ersetzt dann alle Daten außer der PIN. So zieht Needlepass auch auf ein neues Gerät oder eine neue Adresse um.
 
 ## Exportieren
 
@@ -52,12 +54,12 @@ Eine neue Version erscheint unter derselben Adresse. Die App sucht einmal am Tag
 
 ## English
 
-Inkform is a tattoo consent form with signature, PDF filing and an income list for the iPad. It runs entirely on the device and offline: no account, no server, no cloud.
+Needlepass is a tattoo consent form with signature, PDF filing and an income list for the iPad. It runs entirely on the device and offline: no account, no server, no cloud.
 
 **Set up**
 
 1. Open the app's address (https://sangt-lucifer.github.io/Inkform/) once in **Safari**, with an internet connection, and wait for “Ready offline”.
-2. Share → **Add to Home Screen**, keep “Open as Web App” on, then start Inkform from the new icon (it has its own storage, separate from the Safari tab).
+2. Share → **Add to Home Screen**, keep “Open as Web App” on, then start Needlepass from the new icon (it has its own storage, separate from the Safari tab).
 3. Choose a **PIN** of 6 to 12 digits. There is no online reset; change it under “iPad & Settings”.
 4. In the setup assistant, enter the studio, privacy contact, address and place of signature. Everything stays on the iPad and can be changed later under “Studio & Contact”.
 5. Check the form texts, health questions and privacy notice and adapt them to the studio. They are neutral drafts and need a legal review before use.
@@ -89,7 +91,7 @@ npm run test:browser   # Browser-Prüfungen mit Chrome headless (Beispiel, dann 
 npm run pages          # geprüften Blanko-Build als Commit in den lokalen Zweig gh-pages schreiben
 ```
 
-`npm run pages` (`scripts/pages-bauen.mjs`) arbeitet nur mit einem vollständig committeten Stand, baut die Blanko-App, prüft sie (`scripts/blanko-pruefen.mjs`) und führt die Leak-Tests aus. Erst wenn beides grün ist, schreibt es genau diese Dateien mit `.nojekyll` über ein temporäres `git worktree` in `gh-pages`; `main` bleibt unberührt. Der Commit-Text nennt die Kern-Version (`Inkform blanko <version> (Kern <hash>)`). Das Skript legt kein Remote an und pusht nie. Ohne Studio-Profile auf dem Rechner bricht es ab; nur mit den neutralen Prüfungen: `node scripts/pages-bauen.mjs --ohne-studios`. In einem Klon ohne Studio-Profile laufen die Leak-Tests mit `INKFORM_NUR_NEUTRAL=1 npm test`.
+`npm run pages` (`scripts/pages-bauen.mjs`) arbeitet nur mit einem vollständig committeten Stand, baut die Blanko-App, prüft sie (`scripts/blanko-pruefen.mjs`) und führt die Leak-Tests aus. Erst wenn beides grün ist, schreibt es genau diese Dateien mit `.nojekyll` über ein temporäres `git worktree` in `gh-pages`; `main` bleibt unberührt. Der Commit-Text nennt die Kern-Version (`Needlepass blanko <version> (Kern <hash>)`). Das Skript legt kein Remote an und pusht nie. Ohne Studio-Profile auf dem Rechner bricht es ab; nur mit den neutralen Prüfungen: `node scripts/pages-bauen.mjs --ohne-studios`. In einem Klon ohne Studio-Profile laufen die Leak-Tests mit `INKFORM_NUR_NEUTRAL=1 npm test`.
 
 | Ordner | Inhalt |
 |---|---|
@@ -105,4 +107,4 @@ Aufbau, Verhalten der App, Migration der Einstellungen und Prüfungen im Detail:
 
 ## Lizenz
 
-[MIT mit Commons Clause](LICENSE): Nutzen, verändern und kostenlos weitergeben darf jeder, privat wie im Unternehmen, also auch ein Studio für seine Einwilligungen. Nicht erlaubt ist, Inkform zu verkaufen: gegen Geld oder eine andere Gegenleistung ein Produkt oder einen Dienst anzubieten, dessen Wert ganz oder wesentlich aus Inkform kommt, etwa die App selbst oder ihr Hosting. Bezahlte Einrichtung oder bezahlter Support fallen darunter, wenn ihr Wert im Wesentlichen aus Inkform kommt. Wer Inkform weitergibt, gibt die Lizenz mit; die App liefert sie als `licenses/Inkform.txt` mit. Fremde Teile in `public/vendor/` behalten ihre eigenen Lizenzen (jsPDF MIT, Noto Sans SIL OFL 1.1).
+[MIT mit Commons Clause](LICENSE): Nutzen, verändern und kostenlos weitergeben darf jeder, privat wie im Unternehmen, also auch ein Studio für seine Einwilligungen. Nicht erlaubt ist, Needlepass zu verkaufen: gegen Geld oder eine andere Gegenleistung ein Produkt oder einen Dienst anzubieten, dessen Wert ganz oder wesentlich aus Needlepass kommt, etwa die App selbst oder ihr Hosting. Bezahlte Einrichtung oder bezahlter Support fallen darunter, wenn ihr Wert im Wesentlichen aus Needlepass kommt. Wer Needlepass weitergibt, gibt die Lizenz mit; die App liefert sie als `licenses/Inkform.txt` mit. Fremde Teile in `public/vendor/` behalten ihre eigenen Lizenzen (jsPDF MIT, Noto Sans SIL OFL 1.1).
