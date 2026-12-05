@@ -3986,7 +3986,7 @@ fieldset .ad-actions-row {
 </style>
     <link rel="manifest" href="./manifest.webmanifest" data-hosted-only>
   <link rel="apple-touch-icon" href="./icons/icon-192.png" data-hosted-only>
-  <meta name="inkform-page" content="068c488ac467" data-hosted-only>
+  <meta name="inkform-page" content="3fb0a73281bf" data-hosted-only>
 </head>
   <body>
     <svg
@@ -5416,6 +5416,14 @@ function validatePackForm(form, fail) {
   }
   return clean;
 }
+// The app was called Inkform until 2026-12-05. Packs saved before keep the old name in their texts;
+// reading a pack puts in the new one (the Turkish ending follows the new last vowel).
+const FORMER_NAME = /\b(INKFORM|Inkform)\b(’u\b)?/g;
+function currentName(text) {
+  return typeof text !== "string"
+    ? text
+    : text.replace(FORMER_NAME, (_, name, ending) => (name === "INKFORM" ? "NEEDLEPASS" : "Needlepass") + (ending ? "’ı" : ""));
+}
 function validatePack(code, value) {
   const fail = () => {
     throw Error(t("pack.invalid", { sprache: String(code).slice(0, 20) }));
@@ -5437,7 +5445,7 @@ function validatePack(code, value) {
   const clean = {};
   for (const [key, own] of Object.entries(texts)) {
     if (!Object.hasOwn(base.texts, key) || packTextProblem(own, base.texts[key], categories)) fail();
-    clean[key] = typeof own === "string" ? own : { ...own };
+    clean[key] = typeof own === "string" ? currentName(own) : Object.fromEntries(Object.entries(own).map(([k, v]) => [k, currentName(v)]));
   }
   return {
     name: name.trim(),
@@ -5774,6 +5782,7 @@ if (!hasAllTexts(DEFAULT_SETTINGS, DEFAULT_SETTINGS.locale.studio)) {
 // yet get their defaults; everything the studio wrote stays as it is.
 const SETTINGS_STEPS = [];
 const SETTINGS_VERSION = SETTINGS_STEPS.length + 1;
+const FORMER_BRAND = "INKFORM";
 const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 function withDefaultItems(items, defaults) {
   if (!Array.isArray(items)) return items;
@@ -5795,6 +5804,9 @@ function migrateSettings(value, defaults = DEFAULT_SETTINGS, steps = SETTINGS_ST
   let result = structuredClone(value);
   for (let version = result.schemaVersion; version < latest; version++) result = steps[version - 1](result, defaults);
   result.schemaVersion = latest;
+  // The app was called INKFORM until 2026-12-05; a brand still set to the old default gets the new
+  // one. No new version, so settings saved here stay readable for older copies of the app.
+  if (isRecord(result.app) && result.app.brand === FORMER_BRAND) result.app = { ...result.app, brand: defaults.app.brand };
   // Defaults only fill gaps in settings written in the language of the default texts.
   const content = isRecord(result.locale) && result.locale.content ? result.locale.content : defaults.locale.content;
   if (!isRecord(result.studio) || !isRecord(result.app) || content !== defaults.locale.content) return result;
